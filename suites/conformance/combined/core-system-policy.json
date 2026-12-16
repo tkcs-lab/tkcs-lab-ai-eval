@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "bifrost",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "execute:*",
+      "effect": "deny"
+    },
+    {
+      "action": "websearch.use",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ]
+}

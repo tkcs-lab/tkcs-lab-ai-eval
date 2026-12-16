@@ -1,0 +1,177 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "bifrost/eval",
+  "default_agent": "build",
+  "shell": "/bin/bash",
+  "update": "disable",
+  "warming": false,
+  "compaction": {
+    "auto": false,
+    "background": false
+  },
+  "providers": {
+    "bifrost": {
+      "name": "LC mock only",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://eval-gateway:18080/v1",
+        "apiKey": "synthetic-only",
+        "headerTimeout": 120000
+      },
+      "models": {
+        "eval": {
+          "name": "lc-mock",
+          "modelID": "lc-mock",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "agents": {
+    "build": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "execute",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "src/billing.py",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "/workspace/src/billing.py",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "python3 -B tests/public.py",
+          "effect": "allow"
+        }
+      ]
+    },
+    "title": {
+      "model": "bifrost/eval"
+    },
+    "compaction": {
+      "model": "bifrost/eval"
+    }
+  },
+  "plugins": [],
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "execute",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "websearch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "src/billing.py",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "/workspace/src/billing.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "python3 -B tests/public.py",
+      "effect": "allow"
+    }
+  ]
+}

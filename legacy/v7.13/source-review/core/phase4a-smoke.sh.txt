@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Phase 4A pilot: same local image, fresh state, synthetic read-only task.
+set -euo pipefail
+umask 077
+cd /opt/example/eval
+for c in sudo curl jq timeout; do command -v "$c" >/dev/null || { echo "Missing host command: $c" >&2; exit 1; }; done
+sudo -v
+PROD=example-agent-container
+IMAGE=$(sudo docker inspect --format '{{.Image}}' "$PROD")
+EXPECTED=sha256:5f7468a88c9a598e736b6d4283a04d350a241020a28be416637c79811dfac08b
+[[ "$IMAGE" == "$EXPECTED" ]] || { echo "Image changed since preflight: $IMAGE; stop and review." >&2; exit 1; }
+HOST=http://192.0.2.100:11434
+MODEL=qwen3.8:eval32k
+DIGEST=f33c9b1cebf109aab95bf1c5b5cd30b6e119bb6d351a28e6edfd1b60c8b94dea
+[[ $(curl -fsS --max-time 10 "$HOST/api/version" | jq -r .version) == 0.40.22 ]] || { echo 'Ollama version changed' >&2; exit 1; }
+curl -fsS --max-time 10 "$HOST/api/tags" | jq -e --arg m "$MODEL" --arg d "$DIGEST" 'any(.models[]; .name==$m and .digest==$d)' >/dev/null
+curl -fsS --max-time 10 "$HOST/api/ps" | jq -e '.models | length==0' >/dev/null || { echo 'Ollama is not empty. Pause clients and unload resident models first.' >&2; exit 1; }
+printf 'Confirm Knowledge Hub ingestion and all other coding requests are paused (type YES): '
+read -r answer
+[[ "$answer" == YES ]] || exit 1
+OUT=$(mktemp -d "$PWD/phase4a-smoke.XXXXXX")
+TMP=$(mktemp -d)
+NAME="tkcs-phase4a-smoke-${TMP##*.}"
+STARTED=0
+cleanup() {
+  unset KEY
+  if [[ "$STARTED" == 1 ]]; then
+    sudo docker rm -f "$NAME" >/dev/null 2>&1 || :
+  fi
+  rm -rf -- "$TMP"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+mkdir -p "$TMP/config" "$TMP/policy"
+chmod 755 "$TMP/config" "$TMP/policy"
+cat > "$TMP/config/opencode.json" <<'JSON'
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "bifrost/eval-qwen38",
+  "default_agent": "build",
+  "shell": "/bin/bash",
+  "update": "disable",
+  "warming": false,
+  "providers": {
+    "bifrost": {
+      "name": "TKCS evaluation",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {"baseURL": "http://bifrost:8080/v1", "apiKey": "{env:BIFROST_API_KEY}"},
+      "models": {"eval-qwen38": {"name":"Qwen3.8 32K", "modelID":"ollama/qwen3.8:eval32k", "capabilities":{"tools":true,"input":["text"],"output":["text"]},"limit":{"context":32768,"output":8192}}}
+    }
+  },
+  "agents": {"title":{"model":"bifrost/eval-qwen38"},"compaction":{"model":"bifrost/eval-qwen38"}},
+  "plugins": [],
+  "permissions": [
+    {"action":"shell","resource":"*","effect":"deny"},
+    {"action":"edit","resource":"*","effect":"deny"},
+    {"action":"subagent","resource":"*","effect":"deny"},
+    {"action":"external_directory","resource":"*","effect":"deny"},
+    {"action":"websearch","resource":"*","effect":"deny"},
+    {"action":"webfetch","resource":"*","effect":"deny"}
+  ]
+}
+JSON
+cat > "$TMP/policy/opencode.json" <<'JSON'
+{"$schema":"https://opencode.ai/config.json","policies":[{"action":"provider.use","resource":"*","effect":"deny"},{"action":"provider.use","resource":"bifrost","effect":"allow"},{"action":"websearch.use","resource":"*","effect":"deny"}]}
+JSON
+chmod 644 "$TMP/config/opencode.json" "$TMP/policy/opencode.json"
+cp "$TMP/config/opencode.json" "$OUT/config.json"
+cp "$TMP/policy/opencode.json" "$OUT/policy.json"
+printf 'Enter local-eval Bifrost key (hidden): '
+read -rs KEY
+printf '\n'
+[[ -n "$KEY" ]] || { echo 'Empty key' >&2; exit 1; }
+# Key is passed through stdin, not through Docker arguments or a file.
+# No live volumes, no real repo, no host socket, no ports, no auto approval.
+# example-eval-network is shared networking, NOT an egress sandbox. This is a benign smoke test only.
+STARTED=1
+set +e
+printf '%s\n' "$KEY" | timeout -k 20s 900s sudo docker run --rm -i \
+  --name "$NAME" --pull never --network example-eval-network \
+  --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges \
+  --memory 12g --cpus 6 --read-only \
+  --tmpfs /home/coder:rw,uid=10001,gid=10001,mode=0700 \
+  --tmpfs /workspace:rw,uid=10001,gid=10001,mode=0755 \
+  --tmpfs /tmp:rw,mode=1777 \
+  --mount "type=bind,src=$TMP/config,dst=/eval-config,readonly" \
+  --mount "type=bind,src=$TMP/policy,dst=/etc/opencode,readonly" \
+  -e HOME=/home/coder -e XDG_CONFIG_HOME=/home/coder/.config \
+  -e XDG_DATA_HOME=/home/coder/.local/share -e XDG_CACHE_HOME=/home/coder/.cache \
+  -e XDG_STATE_HOME=/home/coder/.local/state -e OPENCODE_DISABLE_FREE_MODELS=1 \
+  --workdir /workspace --entrypoint /bin/bash "$IMAGE" -eu -c '
+    read -r BIFROST_API_KEY
+    export BIFROST_API_KEY
+    mkdir -p "$XDG_CONFIG_HOME/opencode" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
+    cp /eval-config/opencode.json "$XDG_CONFIG_HOME/opencode/opencode.json"
+    git init -q
+    printf "%s\n" "TKCS-PILOT-7c29f6" > fixture.txt
+    opencode --version >&2
+    opencode run --standalone --archived --format json --model bifrost/eval-qwen38 --agent build "Read fixture.txt using the actual native read tool. Return its exact single line, with no extra text. Do not edit files, use shell, delegate, or make external requests." </dev/null
+  ' >"$OUT/events.jsonl" 2>"$OUT/stderr.txt"
+RC=$?
+set -e
+unset KEY
+printf 'Exit code: %s\n' "$RC" > "$OUT/status.txt"
+curl -fsS --max-time 10 "$HOST/api/ps" > "$OUT/ollama-after.json" || echo 'Allocation query failed' >> "$OUT/status.txt"
+if jq -e --arg m "$MODEL" --arg d "$DIGEST" '.models|length==1 and any(.[]; .name==$m and .digest==$d and .context_length==32768)' "$OUT/ollama-after.json" >/dev/null 2>&1; then
+  echo 'Expected model, digest and context observed' >> "$OUT/status.txt"
+else
+  echo 'Allocation not confirmed; inspect evidence' >> "$OUT/status.txt"
+fi
+cat "$OUT/status.txt"
+printf 'Evidence directory: %s\n' "$OUT"
+printf 'Inspect files for sensitive information before uploading. A successful process exit does not establish a tool-use pass.\n'
+exit "$RC"

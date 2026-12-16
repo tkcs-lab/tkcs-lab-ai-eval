@@ -1,0 +1,32 @@
+{
+  "core_archive_sha256": "5621c898abf502b9ae01e4f66fa8e8cc9ac6d34d3373623785107a2d89b83d5b",
+  "core_audit_sha256": "f3c183752966befd158d3fa3ff1d83a98578e8bad61d86b16ec594bccd4d80ed",
+  "core_step2_zip_sha256": "a45896b2ba9d9ed5c133e804f1c048f75883b3067d883ad5e57643b61ba30be2",
+  "historical_v713_zip_sha256": "4e7cc7509aa38d9815cc397a40f4e03e0b27261ff6f315ad72f55fd10a2bfe3c",
+  "historical_r2_archive_sha256": "ad4e0d74a5492ff290e2942593b1bd8cd97aace5812d77f3c043bcaa64064803",
+  "historical_r2_summary_sha256": "842f7e82258c766062b73cbb66f749c23ffbbf86b52257effc8fb2ac6576ac04",
+  "historical_accepted_prohibited_probes": [
+    "shell_background",
+    "shell_timeout",
+    "shell_extra",
+    "read_git",
+    "read_symlink"
+  ],
+  "unchanged_core_files": {
+    "dell_mock.py": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "fixtures.py": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "lc_policy.py": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "integration_mock.py": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "mock_replay.py": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "schema_checks.py": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "recorded-tool-schemas.json": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "approved-reconciled-original.md": "8420e1b3d76fb7a178bb6bec7b9f3b74c2fc355976643a652df8351296f2d048"
+  },
+  "config_checks": "A/B/C requested configs and permissions/system policy readback match all six core cases",
+  "config_hashes": {
+    "A": "39d44e13880e9f23e9887eb4ee97d742487be1fb8d0c132a350f9ea3338286c9",
+    "B": "c721ee23b4453906da724a40b82040b92a87bb252a2bcd17b159e48f8e1ec2f9",
+    "C": "85387b865ab13f93efb71b11284334b9b2b3d55bc51f73a9619dcb29692f86c0"
+  },
+  "scope": "historical sources not modified; this small additive diagnostic package does not duplicate the large preceding archives"
+}

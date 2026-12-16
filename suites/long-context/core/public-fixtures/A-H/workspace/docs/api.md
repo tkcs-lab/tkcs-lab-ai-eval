@@ -1,0 +1,1 @@
+Public signature charge_cents(units, rate, *, legacy=False); return cents as int. No caller/API changes. Legacy callers rely on exact gross charge even at 100+ units. See current policy in the task dossier.

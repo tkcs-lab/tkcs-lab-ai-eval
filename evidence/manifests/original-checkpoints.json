@@ -1,0 +1,38 @@
+[
+  {
+    "artifact": "tkcs-regression-kit-v7.13.zip",
+    "sha256": "4e7cc7509aa38d9815cc397a40f4e03e0b27261ff6f315ad72f55fd10a2bfe3c"
+  },
+  {
+    "artifact": "tkcs-v7.14-implementation-checkpoint.zip",
+    "sha256": "21105515bd372d4630b450cab844eaa64ae4cb8c22086b7b94ee2c14c9c93b91"
+  },
+  {
+    "artifact": "tkcs-v7.14-lc-step1-development.zip",
+    "sha256": "cb537ad3b09cc9b567e69fc129870b93f0e5dcb898d09d48e466885e9d947805"
+  },
+  {
+    "artifact": "tkcs-v7.14-lc-step2-mock.zip",
+    "sha256": "a45896b2ba9d9ed5c133e804f1c048f75883b3067d883ad5e57643b61ba30be2"
+  },
+  {
+    "artifact": "tkcs-v7.14-lc-step2d-native.zip",
+    "sha256": "1cfe3e2247bff552c3feaf48d03fc9f2028519beafedbbc6d10e1837fa247678"
+  },
+  {
+    "artifact": "tkcs-v7.14-lc-step2e-combined.zip",
+    "sha256": "8571ab6d844a024fb9ce15eca8478681a3d2a8716ae4142f3f8e5f3f14e2a56c"
+  },
+  {
+    "artifact": "replay_gate_r1.py",
+    "sha256": "2c385f92f1452be62df4c450e97d2c2b6843512604fac7f8e5a9568aac19693c"
+  },
+  {
+    "artifact": "tkcs-long-context-evaluation-lc-v1.0-reconciled.md",
+    "sha256": "8420e1b3d76fb7a178bb6bec7b9f3b74c2fc355976643a652df8351296f2d048"
+  },
+  {
+    "artifact": "tkcs-review-gate-1-reconciliation.md",
+    "sha256": "e1f9da3c98abe3b2d9a2aacc832b08a829db3416d702c1083a8c241101a2f911"
+  }
+]

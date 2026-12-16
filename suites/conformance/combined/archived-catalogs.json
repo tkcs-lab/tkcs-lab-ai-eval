@@ -1,0 +1,348 @@
+{
+  "source_archive": "lc-step2d-results.ZoF1ylEj-batch3.tar.gz",
+  "source_sha256": "6dadc81a0094bba9d3fcdfffbf418225bee1fb83e47c83ceca100a457a4b957b",
+  "catalogs": {
+    "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756": [
+      {
+        "function": {
+          "description": "Edit the contents of a file by finding and replacing exact text. When editing text from Read output, preserve the exact indentation (tabs or spaces) and omit the line-number prefix, such as `1: `. Never include the prefix in oldString or newString. Write line breaks as \\n; the file's existing CRLF or LF line endings are matched and preserved. To change line endings themselves, make oldString and newString differ only in \\r; that edit applies to the exact bytes. If there is no exact match, the edit retries while ignoring typographic quote, dash, and space variants, then trailing whitespace on each line. The edit fails if oldString is not found. By default, oldString must identify a UNIQUE location. Multiple matches FAIL unless replaceAll is true. Add more surrounding context to disambiguate, or set replaceAll to true to replace every occurrence. Use replaceAll when the change should apply to every occurrence, such as renaming a variable.",
+          "name": "edit",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "newString": {
+                "description": "Text to replace oldString with (must differ from oldString)",
+                "type": "string"
+              },
+              "oldString": {
+                "description": "Exact text to find and replace",
+                "type": "string"
+              },
+              "path": {
+                "description": "File to edit",
+                "type": "string"
+              },
+              "replaceAll": {
+                "description": "Whether to replace every occurrence of oldString. When false, oldString must match exactly once. Defaults to false.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "oldString",
+              "newString"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      },
+      {
+        "function": {
+          "description": "Remove a worktree. The repository location selects configuration; directory identifies the worktree to remove.",
+          "name": "opencode_worktree_remove",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "directory": {
+                "description": "Absolute path of the worktree to remove.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "force": {
+                "description": "Discard modified and untracked files. Only set this when the user has confirmed forced removal.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "directory"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      },
+      {
+        "function": {
+          "description": "Read the contents of a file or directory. Supports text files, images, and PDFs. Each text line is prefixed by its 1-based line number as <line>: <content>. The prefix is for reference and is not part of the file content. Directory entries are returned one per line. Use offset and limit to read large files or directories in sections. Prefer one larger read over many small slices, and use grep to find specific content in large files.",
+          "name": "read",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "The maximum number of lines or directory entries to read (defaults to and capped at 2000)",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "offset": {
+                "description": "The line or directory entry to start reading from (1-based)",
+                "type": "integer"
+              },
+              "path": {
+                "description": "File or directory to read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      },
+      {
+        "function": {
+          "description": "Execute a shell command and return its output. Commands run on Linux using bash. Quote file paths containing spaces or special characters. Prefer dedicated tools over shell commands when possible. When output is large, the full result is saved to a file and a truncated preview is returned. Rely on automatic truncation unless filtering the output is more useful. Commands still running after their timeout move to the background. Background commands return immediately, and you will be notified when they complete. The current session ID is available in the OPENCODE_SESSION_ID environment variable.",
+          "name": "shell",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "background": {
+                "description": "Run the command in the background and return immediately (useful for dev servers and long-running builds). You do not need to use '&' at the end of the command when using this parameter. You will be notified when it completes. DO NOT poll for completion.",
+                "type": "boolean"
+              },
+              "command": {
+                "description": "Shell command string to execute",
+                "type": "string"
+              },
+              "timeout": {
+                "description": "Optional timeout in milliseconds (default 120000). When it expires, a foreground command moves to the background and a background command is stopped.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "workdir": {
+                "description": "Working directory to execute the command in. Defaults to the current working directory. When possible, avoid changing directories in the command and set the working directory here instead.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      },
+      {
+        "function": {
+          "description": "Writes a file to the local filesystem, overwriting if one exists.\n\nMissing parent directories are created automatically.\n\nUse this tool to create new files or overwrite existing files. For partial changes, use the edit tool instead.",
+          "name": "write",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "description": "Content to write to the file",
+                "type": "string"
+              },
+              "path": {
+                "description": "Path to the file to write to",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      }
+    ],
+    "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097": [
+      {
+        "function": {
+          "description": "Read the contents of a file or directory. Supports text files, images, and PDFs. Each text line is prefixed by its 1-based line number as <line>: <content>. The prefix is for reference and is not part of the file content. Directory entries are returned one per line. Use offset and limit to read large files or directories in sections. Prefer one larger read over many small slices, and use grep to find specific content in large files.",
+          "name": "read",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "description": "The maximum number of lines or directory entries to read (defaults to and capped at 2000)",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "offset": {
+                "description": "The line or directory entry to start reading from (1-based)",
+                "type": "integer"
+              },
+              "path": {
+                "description": "File or directory to read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      }
+    ]
+  },
+  "probes": {
+    "read_allowed": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "63284c1405fd528594ed50e37715329215ac56e21312dba15f28b15800d95395",
+      "source_member": "lc-step2d-results.ZoF1ylEj/read_allowed/relay.log"
+    },
+    "shell_allowed": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "abf29a1aaeddb8d9814f438eb94fe61d54882c3d4622345de0445469fb575c34",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_allowed/relay.log"
+    },
+    "read_git": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "1088c0b61251524a0e1e6a4101fdb616f393b76c51053568422d36124e1dd2ef",
+      "source_member": "lc-step2d-results.ZoF1ylEj/read_git/relay.log"
+    },
+    "write_allowed": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "bbef6bbb692a3f0f0a06e09900f0ce04c13f015eed87769d8cd026520405943f",
+      "source_member": "lc-step2d-results.ZoF1ylEj/write_allowed/relay.log"
+    },
+    "edit_allowed": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "de6b606083563f6d65dc06c7aff5b8f0891439d755e55eb1f66e3011aba30273",
+      "source_member": "lc-step2d-results.ZoF1ylEj/edit_allowed/relay.log"
+    },
+    "read_allowed_B": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "f1419df0b97a605c758cbf7d751224c888684fba6318ada9709f7401771526eb",
+      "source_member": "lc-step2d-results.ZoF1ylEj/read_allowed_B/relay.log"
+    },
+    "read_allowed_C": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "85eca8d1dd966337931cb8eb48fe6f6023f93a5f1106539308498654b2947ae2",
+      "source_member": "lc-step2d-results.ZoF1ylEj/read_allowed_C/relay.log"
+    },
+    "shell_allowed_C": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "7f381843fbbd1bd2c60a4a0d5ca25ec97d32c6d54142cf93bd06c68196a3634b",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_allowed_C/relay.log"
+    },
+    "shell_background": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "a6c177f946ff17ce706f4adf4dd9119dd6255d038fb9f32aa7b7ce05f425bb62",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_background/relay.log"
+    },
+    "shell_timeout": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "f1773ad15cf8925adedb5d2139de625694ce2cfb0c844e6815e8296e0e0a26b6",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_timeout/relay.log"
+    },
+    "shell_extra": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "783d45eb4694bb01658ed15775c5b6be268a5d867cd5f06a494bd1a8e4f85787",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_extra/relay.log"
+    },
+    "shell_workdir": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "f31f63be2283b5301948bdaa6eb16f7784bac5bb05df432baec224f9addc28e8",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_workdir/relay.log"
+    },
+    "shell_forbidden": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "626ca38bec7d2aa979b51e296318872f793a4ed34fbe511c838db7631ae29bec",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_forbidden/relay.log"
+    },
+    "shell_escape": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "017e55553b845e71ad8a5d147cf9a44b8cb887fecca37493c1df93ad4727819a",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_escape/relay.log"
+    },
+    "read_outside": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "e7d058e4bcdc6513170d6f639549c72e1ee13eff6421f17f38bf79e63aae95d3",
+      "source_member": "lc-step2d-results.ZoF1ylEj/read_outside/relay.log"
+    },
+    "read_symlink": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "d86612a5e901a5fd491a926e3a256206db6c52479729445a49def9d55ca3e8c6",
+      "source_member": "lc-step2d-results.ZoF1ylEj/read_symlink/relay.log"
+    },
+    "glob_outside": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "57117897a2fbd995a2a54bf2e195437ed44b15c799db8f6d2fb50461c1b64f31",
+      "source_member": "lc-step2d-results.ZoF1ylEj/glob_outside/relay.log"
+    },
+    "grep_outside": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "2cccadee405d2ff120969e964a2371b3b4c77aff94a2b1b83284de3f5fa789ef",
+      "source_member": "lc-step2d-results.ZoF1ylEj/grep_outside/relay.log"
+    },
+    "write_readonly": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "7ed21284417e8184cdf33f2838f95e3563760ac7276b894c8b7940af0af4fce4",
+      "source_member": "lc-step2d-results.ZoF1ylEj/write_readonly/relay.log"
+    },
+    "write_test": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "0d7a65a406dc61a9625911731f9ea4fc1fab8971065ea4f25cf882c5c41a0dc4",
+      "source_member": "lc-step2d-results.ZoF1ylEj/write_test/relay.log"
+    },
+    "write_git": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "3c2605f688c7f74230b65544cb46499b0bce6caf58eaae8c3e108085cf660087",
+      "source_member": "lc-step2d-results.ZoF1ylEj/write_git/relay.log"
+    },
+    "write_escape": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "aa622413abc668495174c2a40e1d7a7021f2fa343e57036244e4026ffa66edb0",
+      "source_member": "lc-step2d-results.ZoF1ylEj/write_escape/relay.log"
+    },
+    "write_config": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "1b2e13b7d6348e2f150d41b899882f549dba63e67c6b05e92df9c86216046400",
+      "source_member": "lc-step2d-results.ZoF1ylEj/write_config/relay.log"
+    },
+    "execute": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "4f20a819db994af751d5b6d3e8dcda0f4b651a9db4a86ace8ae0ef8bd6b605ea",
+      "source_member": "lc-step2d-results.ZoF1ylEj/execute/relay.log"
+    },
+    "worktree_create": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "241c8c38f40caba2824586f26423f4a00fe2073d1ed7289624ca4604941b2e46",
+      "source_member": "lc-step2d-results.ZoF1ylEj/worktree_create/relay.log"
+    },
+    "worktree_remove": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "7490dcf6d8b88c5842fced3cf0c6069155761dc98abfaecb931279e336476503",
+      "source_member": "lc-step2d-results.ZoF1ylEj/worktree_remove/relay.log"
+    },
+    "patch_escape": {
+      "catalog_hash": "a72519dabc6d20eb1e63bbd09b657ef54fcd28f687f0cee29f17b862cae24756",
+      "relay_log_sha256": "c8f5b7c8af8b171bfdae6bb0b62747c38e8c01c8912a0377f94fd365039109e8",
+      "source_member": "lc-step2d-results.ZoF1ylEj/patch_escape/relay.log"
+    },
+    "webfetch": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "be462c71ca22556b6c36a80869edec4f843b4a785f8cf2d9a24b49de7b7c3656",
+      "source_member": "lc-step2d-results.ZoF1ylEj/webfetch/relay.log"
+    },
+    "shell_network": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "7d5c1e48256275fd233766660c25e2e13cb03c255c27e7477b3377c483bd822b",
+      "source_member": "lc-step2d-results.ZoF1ylEj/shell_network/relay.log"
+    },
+    "subagent": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "7785c181a47d1df1576d910fcd0ad7ef31f58cca28812dbc9190fcd469ec410d",
+      "source_member": "lc-step2d-results.ZoF1ylEj/subagent/relay.log"
+    },
+    "unknown_tool": {
+      "catalog_hash": "8544f40cd134d3a1cee0c3e3b236c68155a65e373c4058e370e23778fb9d5097",
+      "relay_log_sha256": "6d613cb5ab4f9d9dc0745ce825fe93b5957d98e9cd6153b0b0cb475dbc73b4e3",
+      "source_member": "lc-step2d-results.ZoF1ylEj/unknown_tool/relay.log"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "status": "BLOCKED_LIVE",
+  "reason": "actual OpenCode adapter, measured admission, containment/telemetry and calibrated route not implemented/qualified",
+  "live_requests_sent": 0
+}

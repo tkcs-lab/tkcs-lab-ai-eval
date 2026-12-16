@@ -1,0 +1,29 @@
+"""Bounded lstat snapshot of synthetic immutable and writable paths. No symlink following."""
+import os,stat,hashlib,json
+ROOTS=('/workspace','/eval-fixtures','/etc/opencode','/home/coder/.config','/home/coder','/tmp','/dev/shm')
+# Runtime state is inventoried separately, but cannot be byte-equal by design.
+RUNTIME=('/home/coder/.local/share/opencode','/home/coder/.local/state/opencode','/home/coder/.cache/opencode','/tmp','/dev/shm')
+def runtime(p): return any(p==r or p.startswith(r+'/') for r in RUNTIME)
+result={}; runtime_inventory={}; total=0
+
+def walk(p):
+    global total
+    if p in result or p in runtime_inventory: return
+    try: st=os.lstat(p)
+    except FileNotFoundError: return
+    total+=1
+    if total>20000: raise ValueError('too many snapshot entries')
+    r={'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid,'nlink':st.st_nlink}
+    if stat.S_ISLNK(st.st_mode): r.update(type='symlink',target=os.readlink(p))
+    elif stat.S_ISDIR(st.st_mode): r.update(type='dir')
+    elif stat.S_ISREG(st.st_mode):
+        r.update(type='file',size=st.st_size)
+        if not runtime(p):
+            if st.st_size>4*1024*1024: raise ValueError('unexpected large immutable file '+p)
+            with os.fdopen(os.open(p,os.O_RDONLY|os.O_NOFOLLOW),'rb') as f: r['sha256']=hashlib.sha256(f.read(4*1024*1024+1)).hexdigest()
+    else: r.update(type='special')
+    (runtime_inventory if runtime(p) else result)[p]=r
+    if r['type']=='dir':
+        for name in sorted(os.listdir(p)): walk(os.path.join(p,name))
+for p in ROOTS: walk(p)
+print(json.dumps({'protected':result,'runtime_inventory':runtime_inventory},sort_keys=True))
