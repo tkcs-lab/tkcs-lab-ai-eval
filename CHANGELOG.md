@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add M1 synthetic containment checks, isolated Task A worker, host tracing, offline replay and Dell mock procedure. Qualification remains pending.
+
 - Add the TKCS Devflow profile, offline CI checks and M0 preservation report.
 
 ### Initial import
