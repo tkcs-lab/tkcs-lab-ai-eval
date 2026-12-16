@@ -55,7 +55,6 @@ class HostTests(unittest.TestCase):
         answers = ['unix:///run/docker.sock', json.dumps(info),
                    json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), '', '']
         with (patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
-              patch.object(host.os, 'getuid', return_value=1000), patch.object(host.os, 'geteuid', return_value=1000),
               patch.object(host, 'no_tracers'), patch.object(Path, 'is_socket', return_value=True),
               patch.object(host, 'proc_access'), patch.object(host, 'behavior'),
               patch.object(Path, 'samefile', return_value=True),
