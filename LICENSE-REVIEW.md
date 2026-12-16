@@ -1,3 +1,5 @@
-# Proposed licensing
+# Rights review after import
 
-Proposed license for rights-cleared original project code: Apache License 2.0. No definitive license selection or ownership clearance is represented by this package. Before public commit, confirm operator authorization and rights; review captured upstream tool-schema descriptions and any third-party contributions, notices, and attribution. Add the unmodified Apache-2.0 text as LICENSE only after that review; exclude or replace any material that cannot be published, preserving private originals and recording the change.
+The public tree already includes Apache License 2.0 in LICENSE. The initial staging review proposed that license for rights-cleared original work. No ownership sign-off or complete attribution inventory was found in the checkout.
+
+Before release, maintainers should confirm contributor and operator rights for the legacy derivatives, contracts, fixtures and harnesses. Identify the upstream version and terms for captured OpenCode tool descriptions, catalogs and any copied examples. Check notice, attribution and modification obligations. Record clearance or separately review removal or replacement while preserving private originals and provenance. M0 leaves LICENSE unchanged.

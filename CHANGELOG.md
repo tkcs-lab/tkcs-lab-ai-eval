@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — migration candidate
+## [Unreleased]
+
+- Add the TKCS Devflow profile, offline CI checks and M0 preservation report.
+
+### Initial import
 
 - Stage historical v7.13 source-review derivatives, separate private original archive and provenance manifests.
 - Stage LC Step 2 core, native and combined implementations without consolidating code.

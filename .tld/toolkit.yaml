@@ -1,0 +1,23 @@
+tld:
+  extends: tkcs-lab/.github/tld/profile-base.yaml@173560eb6197da65f362f78504178425b7a771d3 # v1
+docs:
+  must_read:
+    - AGENTS.md
+    - README.md
+    - ROADMAP.md
+    - runbooks/offline.md
+  changelog:
+    file: CHANGELOG.md
+    section: "## [Unreleased]"
+git:
+  main_branch: main
+verify:
+  fast:
+    - python3 scripts/check-public.py
+    - bash scripts/test-offline.sh
+  dod:
+    - python3 scripts/check-public.py
+    - bash scripts/test-offline.sh
+  dod_manual:
+    - Review disclosure, rights, provenance and any change to evaluation semantics.
+stacks: [python]

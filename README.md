@@ -2,7 +2,7 @@
 
 An evidence-driven evaluation framework for agentic software engineering. Initial adapters exercise OpenCode, Bifrost and Ollama; the intended architecture is model-, runtime- and hardware-independent. Reliability, safety and verification integrity take priority over latency.
 
-**Status: migration candidate, pre-v7.14. Not production-qualified. No live inference authorized.** The short-workload Gate 1 diagnostic evaluation and LC mock transport/native/combined matrices are complete within their recorded scope. Whole-environment containment is still incomplete.
+**Status: canonical public repository, pre-v7.14. Not production-qualified. No live inference authorized.** The short-workload Gate 1 diagnostic evaluation and LC mock transport/native/combined matrices are complete within their recorded scope. Whole-environment containment is still incomplete.
 
 ## Repository map
 
@@ -16,10 +16,10 @@ An evidence-driven evaluation framework for agentic software engineering. Initia
 
 ## Offline checks
 
-From repository root, `bash scripts/test-offline.sh`. Standard-library Python; no Docker, credentials, production endpoints or inference needed. These tests run loopback mock HTTP only. Do not execute legacy review files. The exact private r7 self-test requires its frozen sources and archived reference data.
+Follow the [engineering runbook](runbooks/offline.md) and [M0 report](reports/m0.md). From repository root run `python3 scripts/check-public.py` and `bash scripts/test-offline.sh`. Standard-library Python; no Docker, credentials, production endpoints or inference needed. These tests run loopback mock HTTP only. Do not execute legacy review files. The exact private r7 self-test requires its frozen sources and archived reference data.
 
 ## Trust boundaries
 
 Public fixtures and reference answers are reproducible regression material, not blind independent qualification tasks. Never expose the supervisor, solution/oracle source, private expected values, raw traces, repository root, or Docker socket to an evaluated agent. Maintain a distinct unpublished production qualification cohort. No credentials in agent mounts or prompts. No retries to manufacture a pass.
 
-License intent: Apache-2.0 for rights-cleared original project material; confirm ownership and third-party licensing before initial publication. The staging bundle is not a release or a grant of rights over third-party materials.
+The repository includes [Apache 2.0](LICENSE). See [open rights questions](LICENSE-REVIEW.md) before redistribution or release.

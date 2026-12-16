@@ -1,3 +1,5 @@
+> Historical initial import only. For ongoing development use [offline.md](offline.md).
+
 # Operator runbook: initial repository import
 
 1. Download public-review and PRIVATE archives plus separate checksums. Verify both before extraction. Store PRIVATE outside any Git checkout, in access-controlled storage; archive is not encrypted.
