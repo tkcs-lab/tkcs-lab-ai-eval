@@ -137,7 +137,7 @@ def frozen(workspace):
     return sha(path.read_bytes())
 
 
-def execute(folder, kind, code, name):
+def execute(folder, kind, code, name, supervisor='gnu'):
     """Call only with supervisor-captured final bytes, never a candidate path."""
     need(type(code) is bytes and 0 < len(code) <= 65536, 'invalid code')
     folder.mkdir()
@@ -163,7 +163,8 @@ def execute(folder, kind, code, name):
             info['Config'].pop('Env', None)
             record['inspect'] = info
             validate_inspect(info, str(workspace))
-            record.update(capture(folder, name, [*DOCKER, 'start', '-ai', identifier], payload(kind)))
+            record.update(capture(folder, name, [*DOCKER, 'start', '-ai', identifier], payload(kind),
+                                  supervisor=supervisor))
             state = json.loads(docker('inspect', '-f', '{{json .State}}', identifier))
             need(state['Status'] == 'exited' and not state['OOMKilled'] and not state['Error']
                  and state['ExitCode'] == record['rc'], 'worker state mismatch')
@@ -179,12 +180,12 @@ def execute(folder, kind, code, name):
     need(not Path(tmp).exists(), 'temporary workspace remains')
     return check_run(folder, kind, sha(code))
 
-def verify_final(root, code):
+def verify_final(root, code, supervisor='gnu'):
     """Supervisor calls after revoking mutation access. Both fresh runs mandatory."""
     need(type(code) is bytes and 0 < len(code) <= 65536, 'invalid final source')
     final = sha(code)
     for kind in ('public', 'behavior'):
-        need(execute(root / kind, kind, code, root.name + '-' + kind) == 'MATCH',
+        need(execute(root / kind, kind, code, root.name + '-' + kind, supervisor) == 'MATCH',
              'verification failed')
     # Recheck both immutable copies and recorded outcomes after the last worker.
     for kind in ('public', 'behavior'):

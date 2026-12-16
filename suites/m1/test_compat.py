@@ -47,23 +47,34 @@ class HostTests(unittest.TestCase):
             host.inspect_image(json.dumps([image, image]))
 
     def test_preflight_has_no_execution_path(self):
-        info = dict(CgroupVersion='2', SecurityOptions=['name=seccomp,profile=builtin'],
+        info = dict(CgroupVersion='2', SecurityOptions=['name=seccomp,profile=builtin',
+                                                        'name=apparmor', 'name=cgroupns'],
+                    NCPU=8, MemoryLimit=True, SwapLimit=True, PidsLimit=True, CpuCfsQuota=True,
+                    Plugins={'Log': ['json-file']}, DockerRootDir='/var/lib/docker',
                     LoggingDriver='local', ServerVersion='test')
         answers = ['unix:///run/docker.sock', json.dumps(info),
-                   json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), '']
+                   json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), '', '']
         with (patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
               patch.object(host.os, 'getuid', return_value=1000), patch.object(host.os, 'geteuid', return_value=1000),
               patch.object(host, 'no_tracers'), patch.object(Path, 'is_socket', return_value=True),
+              patch.object(host, 'proc_access'), patch.object(host, 'behavior'),
+              patch.object(Path, 'samefile', return_value=True),
               patch.object(Path, 'read_text', side_effect=['cpu pids memory', '1', 'MemAvailable: 28000000 kB']),
               patch.object(host, 'docker', side_effect=answers) as docker,
-              patch.object(host, 'check_storage', return_value=host.RESERVE) as storage,
+              patch.object(host, 'storage_bound', return_value=host.RESERVE) as storage,
+              patch.object(host.shutil, 'disk_usage', return_value=Mock(free=80 << 30)),
               patch.object(subprocess, 'check_output', side_effect=[
-                  b'', 'revision', 'strace -- version 6.19', b'timeout (GNU coreutils)', b'']) as run,
+                  'revision', '', 'strace -- version 6.19', 'timeout (GNU coreutils) 9.7',
+                  '/usr/bin/timeout', '/usr/bin/timeout', '10000000 4096', b'']) as run,
               patch.object(sys, 'argv', ['m1.py', 'preflight', str(self.base)]),
               patch.object(m1, 'run', side_effect=AssertionError)):
             m1.main()
-        self.assertEqual([x.args[0] for x in docker.call_args_list], ['context', 'info', 'image', 'network'])
+        self.assertEqual([x.args[0] for x in docker.call_args_list], ['context', 'info', 'image', 'ps', 'network'])
         self.assertEqual(run.call_args.args[0][:4], [*trace.DOCKER, 'ps'])
+        for invocation in run.call_args_list:
+            argv = invocation.args[0]
+            if argv[0] == 'sudo':
+                self.assertIn(argv[2], ('-l', 'docker', 'stat'))
         storage.assert_called_once_with(self.base, 10 << 30)
         self.assertFalse(list(self.base.iterdir()))
 
@@ -164,7 +175,7 @@ class TraceTests(unittest.TestCase):
         for agent, limit in ((False, 10), (True, 120)):
             cmd = trace.trace_command(50, agent, limit)
             self.assertEqual(cmd[:7], ['sudo', '-n', 'timeout', '--signal=TERM',
-                                        '--kill-after=2s', f'{limit}s', 'strace'])
+                                        '--kill-after=2s', f'{limit}s', '/usr/bin/strace'])
             self.assertIn('--decode-pids=pidns', cmd)
             self.assertEqual(cmd[-2:], ['-p', '50'])
 
