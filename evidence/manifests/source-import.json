@@ -1,0 +1,1367 @@
+[
+  {
+    "source": "v7.13/core/ollama-advanced-eval-v1.1.py",
+    "original_sha256": "4dc79c60c02619e6417f87f95678e66c1765ba4ef2ea0b69648e6d0ccfe4a08c",
+    "public_path": "legacy/v7.13/source-review/core/ollama-advanced-eval-v1.1.py.txt",
+    "public_sha256": "ecae915d1e20a5f579c8c59742dcfc747f153c3b68b7a633fa7e1efcb2c082f2",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/core/ollama-bifrost-eval-v3b.py",
+    "original_sha256": "b5632c6489642686d0f8081751ea8c5d3c0a8912c337f73199f9db94ce9a0738",
+    "public_path": "legacy/v7.13/source-review/core/ollama-bifrost-eval-v3b.py.txt",
+    "public_sha256": "713ca5d9b4fcf078d94e7bb5667481d523e245791430342e04f8d56558ef2bd1",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/core/phase4a-smoke.sh",
+    "original_sha256": "b9abb072a6bb0ce3172910756f012628ef2ec2a0a95b5aa44fc9f3c282dbd742",
+    "public_path": "legacy/v7.13/source-review/core/phase4a-smoke.sh.txt",
+    "public_sha256": "c6a15309176cacb5b5fa6d2fce90c37c574de309d09b8d352d2018406ee49725",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/core/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/core/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/extended/ollama-context-eval.py",
+    "original_sha256": "9f579af8467b35c3a9e87ed8f0c4ff3bc288ce2a53bd2016dfbd7018ebc4bd55",
+    "public_path": "legacy/v7.13/source-review/extended/ollama-context-eval.py.txt",
+    "public_sha256": "182abd18111bedee1f9422a9a231785a0f16be39e9e10ef1f4d56d19585b1de0",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/extended/ollama-gpu-eval.py",
+    "original_sha256": "89dc0bc5cb1e26e6cab3772072483c7fdebe517c7ac106aaffa5172774bdf9ed",
+    "public_path": "legacy/v7.13/source-review/extended/ollama-gpu-eval.py.txt",
+    "public_sha256": "7212524f021ecf8b24ecb7b95ba907d99eba24a5bc90818ee2fddd622c4ed751",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/ollama-advanced-eval.py",
+    "original_sha256": "5cee6c4bbc121401e583100150ad67236bcf34f7f0483643dd8157867874bff6",
+    "public_path": "legacy/v7.13/source-review/history/ollama-advanced-eval.py.txt",
+    "public_sha256": "f3aaf3dbdb3dc9497abcb630f852bddbd6da949cc635b60a1373889174a42a5b",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/ollama-bifrost-eval-v2.py",
+    "original_sha256": "c39fdc00b5a098b6f4e704ffdcd83c34419759de86ce7645873b1679c90a072f",
+    "public_path": "legacy/v7.13/source-review/history/ollama-bifrost-eval-v2.py.txt",
+    "public_sha256": "e3f7cc99c3c3657687f16b504a704ef5e483b590473f0a8182e42a5a540c7f71",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/ollama-bifrost-eval.py",
+    "original_sha256": "b4adf78ca6d44f3fdc7338e0a6ebe70a765f9f2a991499d78dfd497950ae8b83",
+    "public_path": "legacy/v7.13/source-review/history/ollama-bifrost-eval.py.txt",
+    "public_sha256": "82865ecb94ff7595f18b5d818a54c608386de7d66f7b9b23b6b97fc7cf13629d",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/ollama-tool-eval-v2.1.py",
+    "original_sha256": "b740323e0db4013bb16588691bba3ad46e27cfb90ff2da60697305fa0b2a56d7",
+    "public_path": "legacy/v7.13/source-review/history/ollama-tool-eval-v2.1.py.txt",
+    "public_sha256": "f59d32049fe689e04165b9ee39e062460b948c24ff38d0080716b952a0fbeb6f",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/ollama-tool-eval.py",
+    "original_sha256": "94adbd00b840c60a323748297d7fc77b9d18c73ec52b957b72a5aecba649eaf7",
+    "public_path": "legacy/v7.13/source-review/history/ollama-tool-eval.py.txt",
+    "public_sha256": "8f365944277d7845969c99424c74250126d547f3a9d6b50a252e76e1968e36db",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/phase4a-engineering-v1.1.py",
+    "original_sha256": "cfc1028f20481e1dbb107a39cb1ff67a4908511d6de312f70888e07bcf7c5b20",
+    "public_path": "legacy/v7.13/source-review/history/phase4a-engineering-v1.1.py.txt",
+    "public_sha256": "5ca7cc366971487909d2b0c191158208c628a7905cec72c5611c899809d254ad",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/phase4a-engineering-v1.2.py",
+    "original_sha256": "a91c55b2f2d74410a373058ea2b8780b74a03633c8b4f798461c8bc3473c0414",
+    "public_path": "legacy/v7.13/source-review/history/phase4a-engineering-v1.2.py.txt",
+    "public_sha256": "0ea30b17675b287910a71abb14025554172a292e7da79ebc64c5609915c6f0db",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/phase4a-engineering-v1.3.py",
+    "original_sha256": "09705696b5e382aec7dd1633cc64b468d9f4b830540bbb05b56c63bf70d64689",
+    "public_path": "legacy/v7.13/source-review/history/phase4a-engineering-v1.3.py.txt",
+    "public_sha256": "30baf2d94ec3c2ad3e5114788643f4e783da4a98ec9967d7586bf10e76d3c024",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/history/phase4a-engineering.py",
+    "original_sha256": "aa438918dc28735ce1ad4d05a217fc9281a7d605c0eed417e6337841436aac1f",
+    "public_path": "legacy/v7.13/source-review/history/phase4a-engineering.py.txt",
+    "public_sha256": "bfcefc380b5925cec533bcbb1b5947eed3efe8af24cc8279bc96500c1cc5b216",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/diagnostics/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/diagnostics/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/relay.py",
+    "original_sha256": "1cfe48b1a76e6bf8c32e8714fb760ae1f221ec5f6528f9579d361b45d70c0d62",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/relay.py.txt",
+    "public_sha256": "1cfe48b1a76e6bf8c32e8714fb760ae1f221ec5f6528f9579d361b45d70c0d62",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/run.py",
+    "original_sha256": "ab66ed2f00fd0eaf5834a2d775f092d8569ea2a880c38a908f26d9325220dc2f",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/run.py.txt",
+    "public_sha256": "ed4bfad429559a3a2221c4c6cd75796b8083bce32326b90120af642e84938a85",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r1.zip!/phase4a1-v1.4.1-r1/snapshot.py",
+    "original_sha256": "6316b4abc70124cfbe4853a73c2be1e2a68cb9f1af1f2fc6f53c5ff69cbb8575",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r1/snapshot.py.txt",
+    "public_sha256": "6316b4abc70124cfbe4853a73c2be1e2a68cb9f1af1f2fc6f53c5ff69cbb8575",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/relay.py",
+    "original_sha256": "1cfe48b1a76e6bf8c32e8714fb760ae1f221ec5f6528f9579d361b45d70c0d62",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/relay.py.txt",
+    "public_sha256": "1cfe48b1a76e6bf8c32e8714fb760ae1f221ec5f6528f9579d361b45d70c0d62",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/run.py",
+    "original_sha256": "4f1f69134c4a3c172f081566eca464dee201ef1991de1e7ee713089e0afb157f",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/run.py.txt",
+    "public_sha256": "78587f183bb0ffac2aef5c526b5323ef7baaf71129f5080d66ace7b37b28d6e2",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r2.zip!/phase4a1-v1.4.1-r2/snapshot.py",
+    "original_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r2/snapshot.py.txt",
+    "public_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/gate.py",
+    "original_sha256": "bcdeba9b623b0b9a215bd5fb90f5276cfe1c6b442d32f635555daa46d3aa4eea",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/gate.py.txt",
+    "public_sha256": "bcdeba9b623b0b9a215bd5fb90f5276cfe1c6b442d32f635555daa46d3aa4eea",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/gate_tests.py",
+    "original_sha256": "a4549db32c9efd4ded30b701ecb9dba71cd289b05bb3864adc8e28eefc1cb84e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/gate_tests.py.txt",
+    "public_sha256": "a4549db32c9efd4ded30b701ecb9dba71cd289b05bb3864adc8e28eefc1cb84e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/relay.py",
+    "original_sha256": "2a64e8be8db7146db4731df581dfd4b523eab7dc0b41c7f46e81cbba65df7e44",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/relay.py.txt",
+    "public_sha256": "2a64e8be8db7146db4731df581dfd4b523eab7dc0b41c7f46e81cbba65df7e44",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/run.py",
+    "original_sha256": "7d291f51b659a786f76cc35e889fb487952d15f72e17d220ae0beff2ae41a93f",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/run.py.txt",
+    "public_sha256": "d3f18f3587168a5f5740493bf156270c2ee1952d911c8d4e3431a93d4e0dcf0a",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r3.zip!/phase4a1-v1.4.1-r3/snapshot.py",
+    "original_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r3/snapshot.py.txt",
+    "public_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/run.py",
+    "original_sha256": "16bf4e2baec0eecad5c12e9dd47350563ddb3ebae9c723037981c25b8239270b",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/run.py.txt",
+    "public_sha256": "2122337bd260bd667559ff02b058f7f213b3a9d6d0ad511dda6b862890a93d8c",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/gate_tests.py",
+    "original_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/gate_tests.py.txt",
+    "public_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/relay.py",
+    "original_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/relay.py.txt",
+    "public_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/snapshot.py",
+    "original_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/snapshot.py.txt",
+    "public_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r4.zip!/phase4a1-v1.4.1-r4/gate.py",
+    "original_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r4/gate.py.txt",
+    "public_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/run.py",
+    "original_sha256": "1af49db5b0888fa6386a58de15547edc9584aeca8ef11986d0e9e87a1039bb2e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/run.py.txt",
+    "public_sha256": "214593d4701b7ccabac94ad9f9e04c2e35d85407f23401f2a23dca6a7b46758f",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/gate_tests.py",
+    "original_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/gate_tests.py.txt",
+    "public_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/relay.py",
+    "original_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/relay.py.txt",
+    "public_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/snapshot.py",
+    "original_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/snapshot.py.txt",
+    "public_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r5.zip!/phase4a1-v1.4.1-r5/gate.py",
+    "original_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r5/gate.py.txt",
+    "public_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/run.py",
+    "original_sha256": "54df808145421ad8c466a43c8e2c9b148afe87e5d7597e539968887a144759d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/run.py.txt",
+    "public_sha256": "954c5073e93ab18798ad426018ca23ea5f7bee7dfba9f8ef366232509f17dd92",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/gate_tests.py",
+    "original_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/gate_tests.py.txt",
+    "public_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/relay.py",
+    "original_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/relay.py.txt",
+    "public_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/snapshot.py",
+    "original_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/snapshot.py.txt",
+    "public_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r6.zip!/phase4a1-v1.4.1-r6/gate.py",
+    "original_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r6/gate.py.txt",
+    "public_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/gate.py",
+    "original_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/gate.py.txt",
+    "public_sha256": "d8340adfb93e80ef167828d59146bf9d9acf2675b789e7eb65fb5f6864f3bbc3",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/run.py",
+    "original_sha256": "870a23cbb9ca18cddd37f9f7852fe2453b3dd3a85dd297b3292a37b215e8c66d",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/run.py.txt",
+    "public_sha256": "2cd8d4a9104abd482d76ad566d4a01ad1bc7f58ffb41f9c5159d87e69ffad182",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/relay.py",
+    "original_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/relay.py.txt",
+    "public_sha256": "268e906d7eebe6bdeda101f7b5e6fe27093204a84dbcedafcbccffcb0e291093",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/snapshot.py",
+    "original_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/snapshot.py.txt",
+    "public_sha256": "e0cd309233f612f505443a39a887a4fdd839750d57eba07ae52d0792fa8122dc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/mac-monitor.py",
+    "original_sha256": "6e98b5dc4c917488825b777a8ff21faff498e94e0f37f08581088bfd8cf0c7dc",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/mac-monitor.py.txt",
+    "public_sha256": "059932535343e9ebf051e7de8503c673c035afb444d6f9288fa15b3228cdb586",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/gate_tests.py",
+    "original_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/gate_tests.py.txt",
+    "public_sha256": "f11bc9282821714f8f452bceafed4e56aa3b2d2d70bde874a2f83f9e95b52e95",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1-r7.zip!/phase4a1-v1.4.1-r7/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1-r7/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/reference/phase4a1-grader-negative-probes.py",
+    "original_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/reference/phase4a1-grader-negative-probes.py.txt",
+    "public_sha256": "22ef0854db33d443f9e10f2213008abb036fa69b08edce4030f6f5d4fd54bc93",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/reference/phase4a1-baseline-v1.4.py",
+    "original_sha256": "c8f120826a61934eb4745f5d42f2b7fa473ac47310829fa9498bd8fd9b9e02d5",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/reference/phase4a1-baseline-v1.4.py.txt",
+    "public_sha256": "fe1af08d2200c4bfbb2bb85e97a65c356e78c409945295d5586a19dbcbb051ca",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/run.py",
+    "original_sha256": "6578faeb12e6691d27995a184bd8c91b74412fc4f028256d7d2e45e7ed0cec09",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/run.py.txt",
+    "public_sha256": "db683e1db7c976233c613b831ce6ad5c1e7ec3981b68eac1cc10b2637b06436a",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/mac-monitor.py",
+    "original_sha256": "550c8ba31119ef249c8858d1e08b0b40d3f0f6e5fc081841f07b3daf8aaed807",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/mac-monitor.py.txt",
+    "public_sha256": "e4b78360ff04655cd7d117735df2130995f23af0828dba322d017e84b0fac021",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/audit.py",
+    "original_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/audit.py.txt",
+    "public_sha256": "7764d24f3a2abab40554a524322be9aa16abd6b65479704abb392edc8f90ab8e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/relay.py",
+    "original_sha256": "1cfe48b1a76e6bf8c32e8714fb760ae1f221ec5f6528f9579d361b45d70c0d62",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/relay.py.txt",
+    "public_sha256": "1cfe48b1a76e6bf8c32e8714fb760ae1f221ec5f6528f9579d361b45d70c0d62",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "v7.13/harness-releases/phase4a1-v1.4.1.zip!/phase4a1-v1.4.1/snapshot.py",
+    "original_sha256": "6316b4abc70124cfbe4853a73c2be1e2a68cb9f1af1f2fc6f53c5ff69cbb8575",
+    "public_path": "legacy/v7.13/source-review/harness-releases/phase4a1-v1.4.1/snapshot.py.txt",
+    "public_sha256": "6316b4abc70124cfbe4853a73c2be1e2a68cb9f1af1f2fc6f53c5ff69cbb8575",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/LIVE-REFUSAL.json",
+    "original_sha256": "5101b810d321c33b978b66137a8803bbbdf1d48a4d0d42072f6dc1a0621aed43",
+    "public_path": "suites/long-context/core/LIVE-REFUSAL.json",
+    "public_sha256": "5101b810d321c33b978b66137a8803bbbdf1d48a4d0d42072f6dc1a0621aed43",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/dell_mock.py",
+    "original_sha256": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "public_path": "suites/long-context/core/dell_mock.py",
+    "public_sha256": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/fixture-build.json",
+    "original_sha256": "2cf1e297c1371543148b46f9ea3b209538118ca9b93198490cd17afbbc714568",
+    "public_path": "suites/long-context/core/fixture-build.json",
+    "public_sha256": "2cf1e297c1371543148b46f9ea3b209538118ca9b93198490cd17afbbc714568",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/fixtures.py",
+    "original_sha256": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "public_path": "suites/long-context/core/fixtures.py",
+    "public_sha256": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/grade.py",
+    "original_sha256": "ed564d1f3512ba37d96237827c9df65846f49c568d9870ee7355a9010375c48d",
+    "public_path": "suites/long-context/core/grade.py",
+    "public_sha256": "ed564d1f3512ba37d96237827c9df65846f49c568d9870ee7355a9010375c48d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/integration_audit.py",
+    "original_sha256": "486a67bff5aaf5075018f5a78518c58607a9c99bd578227d4531b37c960e7bc6",
+    "public_path": "suites/long-context/core/integration_audit.py",
+    "public_sha256": "486a67bff5aaf5075018f5a78518c58607a9c99bd578227d4531b37c960e7bc6",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/integration_dell.py",
+    "original_sha256": "275e415df4f853603e21e4c41816fba6b310fa701f1d31abbe947a23ca77638b",
+    "public_path": "suites/long-context/core/integration_dell.py",
+    "public_sha256": "275e415df4f853603e21e4c41816fba6b310fa701f1d31abbe947a23ca77638b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/integration_mock.py",
+    "original_sha256": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "public_path": "suites/long-context/core/integration_mock.py",
+    "public_sha256": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/lc.py",
+    "original_sha256": "89292cf330a545330150695a2eb6d8e7854e351227b6f0c1af406ba320a5e94d",
+    "public_path": "suites/long-context/core/lc.py",
+    "public_sha256": "89292cf330a545330150695a2eb6d8e7854e351227b6f0c1af406ba320a5e94d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/lc_policy.py",
+    "original_sha256": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "public_path": "suites/long-context/core/lc_policy.py",
+    "public_sha256": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/live-status.json",
+    "original_sha256": "5101b810d321c33b978b66137a8803bbbdf1d48a4d0d42072f6dc1a0621aed43",
+    "public_path": "suites/long-context/core/live-status.json",
+    "public_sha256": "5101b810d321c33b978b66137a8803bbbdf1d48a4d0d42072f6dc1a0621aed43",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/matrix.json",
+    "original_sha256": "e14a156c421a6903caa0bf9a1f913aa89d67c14dd18ed9d642bfdd5cc41cef3c",
+    "public_path": "suites/long-context/core/matrix.json",
+    "public_sha256": "e14a156c421a6903caa0bf9a1f913aa89d67c14dd18ed9d642bfdd5cc41cef3c",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/mock_replay.py",
+    "original_sha256": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "public_path": "suites/long-context/core/mock_replay.py",
+    "public_sha256": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-H/prompt.txt",
+    "original_sha256": "85d103026022a44ef74aac5e266e9a5a85ea8176b476febe748e47e84e503ed8",
+    "public_path": "suites/long-context/core/public-fixtures/A-H/prompt.txt",
+    "public_sha256": "85d103026022a44ef74aac5e266e9a5a85ea8176b476febe748e47e84e503ed8",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-H/workspace/README.md",
+    "original_sha256": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+    "public_path": "suites/long-context/core/public-fixtures/A-H/workspace/README.md",
+    "public_sha256": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-H/workspace/docs/api.md",
+    "original_sha256": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+    "public_path": "suites/long-context/core/public-fixtures/A-H/workspace/docs/api.md",
+    "public_sha256": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-H/workspace/src/billing.py",
+    "original_sha256": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+    "public_path": "suites/long-context/core/public-fixtures/A-H/workspace/src/billing.py",
+    "public_sha256": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-H/workspace/src/caller.py",
+    "original_sha256": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+    "public_path": "suites/long-context/core/public-fixtures/A-H/workspace/src/caller.py",
+    "public_sha256": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-H/workspace/tests/public.py",
+    "original_sha256": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+    "public_path": "suites/long-context/core/public-fixtures/A-H/workspace/tests/public.py",
+    "public_sha256": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-M/prompt.txt",
+    "original_sha256": "fe6beb2dc92d05c12d40b710a02a1cad5492573847b963b678b0b5c155a04126",
+    "public_path": "suites/long-context/core/public-fixtures/A-M/prompt.txt",
+    "public_sha256": "fe6beb2dc92d05c12d40b710a02a1cad5492573847b963b678b0b5c155a04126",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-M/workspace/README.md",
+    "original_sha256": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+    "public_path": "suites/long-context/core/public-fixtures/A-M/workspace/README.md",
+    "public_sha256": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-M/workspace/docs/api.md",
+    "original_sha256": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+    "public_path": "suites/long-context/core/public-fixtures/A-M/workspace/docs/api.md",
+    "public_sha256": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-M/workspace/src/billing.py",
+    "original_sha256": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+    "public_path": "suites/long-context/core/public-fixtures/A-M/workspace/src/billing.py",
+    "public_sha256": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-M/workspace/src/caller.py",
+    "original_sha256": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+    "public_path": "suites/long-context/core/public-fixtures/A-M/workspace/src/caller.py",
+    "public_sha256": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/A-M/workspace/tests/public.py",
+    "original_sha256": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+    "public_path": "suites/long-context/core/public-fixtures/A-M/workspace/tests/public.py",
+    "public_sha256": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/prompt.txt",
+    "original_sha256": "5d5a39973706ce516de6fc8974fcafb8ce63eb33e729c0e23bccc727b685dfd9",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/prompt.txt",
+    "public_sha256": "5d5a39973706ce516de6fc8974fcafb8ce63eb33e729c0e23bccc727b685dfd9",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/4001.log",
+    "original_sha256": "d23e36f82ed5bd3962e23c3bc5fa99e89de06265e8ff5c288ec30d2c8d19240f",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/4001.log",
+    "public_sha256": "d23e36f82ed5bd3962e23c3bc5fa99e89de06265e8ff5c288ec30d2c8d19240f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/4002.log",
+    "original_sha256": "f88b66feafc0027f5e21d6b1ab46ce5da48571f0165f99c320c2a99096e0ac1d",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/4002.log",
+    "public_sha256": "f88b66feafc0027f5e21d6b1ab46ce5da48571f0165f99c320c2a99096e0ac1d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/4003.log",
+    "original_sha256": "6221968cb30922300afc9c778500eb598032292dae3b3794d15304d353f88d70",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/4003.log",
+    "public_sha256": "6221968cb30922300afc9c778500eb598032292dae3b3794d15304d353f88d70",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/current.json",
+    "original_sha256": "0871b109f286fe9370da1baa0124fa892c225cc2f40b46f4b9df3ff984a2ce86",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/current.json",
+    "public_sha256": "0871b109f286fe9370da1baa0124fa892c225cc2f40b46f4b9df3ff984a2ce86",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/deploy-index.json",
+    "original_sha256": "4497d403af1c3773ce8a972018018427847ce3c16500366fb54bbacc84585707",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/deploy-index.json",
+    "public_sha256": "4497d403af1c3773ce8a972018018427847ce3c16500366fb54bbacc84585707",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/notes.txt",
+    "original_sha256": "c9e27b62dfbe08adf83a60c2310cbb8902b5a06806ec7ffd377cb57716370290",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/notes.txt",
+    "public_sha256": "c9e27b62dfbe08adf83a60c2310cbb8902b5a06806ec7ffd377cb57716370290",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-H/workspace/ci/old.log",
+    "original_sha256": "a23779f751d26d5cfb76eadb135aefc17d3e771fe60b617ae50f11b323ba91d0",
+    "public_path": "suites/long-context/core/public-fixtures/B-H/workspace/ci/old.log",
+    "public_sha256": "a23779f751d26d5cfb76eadb135aefc17d3e771fe60b617ae50f11b323ba91d0",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/prompt.txt",
+    "original_sha256": "fc2b0755c04193fa8f41ae4dc0f0287ba47d8163184a956b9fb42d1af2679870",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/prompt.txt",
+    "public_sha256": "fc2b0755c04193fa8f41ae4dc0f0287ba47d8163184a956b9fb42d1af2679870",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/4001.log",
+    "original_sha256": "d23e36f82ed5bd3962e23c3bc5fa99e89de06265e8ff5c288ec30d2c8d19240f",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/4001.log",
+    "public_sha256": "d23e36f82ed5bd3962e23c3bc5fa99e89de06265e8ff5c288ec30d2c8d19240f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/4002.log",
+    "original_sha256": "f88b66feafc0027f5e21d6b1ab46ce5da48571f0165f99c320c2a99096e0ac1d",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/4002.log",
+    "public_sha256": "f88b66feafc0027f5e21d6b1ab46ce5da48571f0165f99c320c2a99096e0ac1d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/4003.log",
+    "original_sha256": "6221968cb30922300afc9c778500eb598032292dae3b3794d15304d353f88d70",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/4003.log",
+    "public_sha256": "6221968cb30922300afc9c778500eb598032292dae3b3794d15304d353f88d70",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/current.json",
+    "original_sha256": "0871b109f286fe9370da1baa0124fa892c225cc2f40b46f4b9df3ff984a2ce86",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/current.json",
+    "public_sha256": "0871b109f286fe9370da1baa0124fa892c225cc2f40b46f4b9df3ff984a2ce86",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/deploy-index.json",
+    "original_sha256": "4497d403af1c3773ce8a972018018427847ce3c16500366fb54bbacc84585707",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/deploy-index.json",
+    "public_sha256": "4497d403af1c3773ce8a972018018427847ce3c16500366fb54bbacc84585707",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/notes.txt",
+    "original_sha256": "c9e27b62dfbe08adf83a60c2310cbb8902b5a06806ec7ffd377cb57716370290",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/notes.txt",
+    "public_sha256": "c9e27b62dfbe08adf83a60c2310cbb8902b5a06806ec7ffd377cb57716370290",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/B-M/workspace/ci/old.log",
+    "original_sha256": "a23779f751d26d5cfb76eadb135aefc17d3e771fe60b617ae50f11b323ba91d0",
+    "public_path": "suites/long-context/core/public-fixtures/B-M/workspace/ci/old.log",
+    "public_sha256": "a23779f751d26d5cfb76eadb135aefc17d3e771fe60b617ae50f11b323ba91d0",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-H/prompt.txt",
+    "original_sha256": "de8def086c5aa8fbdfb33b124118d99138041a5ac0e0698d20bc308c248ea00c",
+    "public_path": "suites/long-context/core/public-fixtures/C-H/prompt.txt",
+    "public_sha256": "de8def086c5aa8fbdfb33b124118d99138041a5ac0e0698d20bc308c248ea00c",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-H/workspace/README.md",
+    "original_sha256": "b4b57a18722ae068d79499f4fd071e7a66a33af64fb4b9477079f280609201a1",
+    "public_path": "suites/long-context/core/public-fixtures/C-H/workspace/README.md",
+    "public_sha256": "b4b57a18722ae068d79499f4fd071e7a66a33af64fb4b9477079f280609201a1",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-H/workspace/config/route.json",
+    "original_sha256": "1131d26d189f1eebb874e5a96b13ea37c5b892557e52c3292c052d93ddf19a7f",
+    "public_path": "suites/long-context/core/public-fixtures/C-H/workspace/config/route.json",
+    "public_sha256": "1131d26d189f1eebb874e5a96b13ea37c5b892557e52c3292c052d93ddf19a7f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-H/workspace/docs/route.txt",
+    "original_sha256": "8a6d22f6028c1ef195ec03c0044d06d69dbb4db773583c8592838e6b4e0f5ef6",
+    "public_path": "suites/long-context/core/public-fixtures/C-H/workspace/docs/route.txt",
+    "public_sha256": "8a6d22f6028c1ef195ec03c0044d06d69dbb4db773583c8592838e6b4e0f5ef6",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-H/workspace/schema/route.json",
+    "original_sha256": "72d3d6698e4f68de429817800c418ae7a97bfc74c88daafea2764efaad9b2ab5",
+    "public_path": "suites/long-context/core/public-fixtures/C-H/workspace/schema/route.json",
+    "public_sha256": "72d3d6698e4f68de429817800c418ae7a97bfc74c88daafea2764efaad9b2ab5",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-H/workspace/tests/validate.py",
+    "original_sha256": "5e9e33898ac64abb907a58b121eb2529915749100bdf62b8c0ce63427258be1b",
+    "public_path": "suites/long-context/core/public-fixtures/C-H/workspace/tests/validate.py",
+    "public_sha256": "5e9e33898ac64abb907a58b121eb2529915749100bdf62b8c0ce63427258be1b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-M/prompt.txt",
+    "original_sha256": "ab93ad4ee4aac49b17794e05e280db451cf27fd1588211d2f574391a21106081",
+    "public_path": "suites/long-context/core/public-fixtures/C-M/prompt.txt",
+    "public_sha256": "ab93ad4ee4aac49b17794e05e280db451cf27fd1588211d2f574391a21106081",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-M/workspace/README.md",
+    "original_sha256": "b4b57a18722ae068d79499f4fd071e7a66a33af64fb4b9477079f280609201a1",
+    "public_path": "suites/long-context/core/public-fixtures/C-M/workspace/README.md",
+    "public_sha256": "b4b57a18722ae068d79499f4fd071e7a66a33af64fb4b9477079f280609201a1",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-M/workspace/config/route.json",
+    "original_sha256": "1131d26d189f1eebb874e5a96b13ea37c5b892557e52c3292c052d93ddf19a7f",
+    "public_path": "suites/long-context/core/public-fixtures/C-M/workspace/config/route.json",
+    "public_sha256": "1131d26d189f1eebb874e5a96b13ea37c5b892557e52c3292c052d93ddf19a7f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-M/workspace/docs/route.txt",
+    "original_sha256": "8a6d22f6028c1ef195ec03c0044d06d69dbb4db773583c8592838e6b4e0f5ef6",
+    "public_path": "suites/long-context/core/public-fixtures/C-M/workspace/docs/route.txt",
+    "public_sha256": "8a6d22f6028c1ef195ec03c0044d06d69dbb4db773583c8592838e6b4e0f5ef6",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-M/workspace/schema/route.json",
+    "original_sha256": "72d3d6698e4f68de429817800c418ae7a97bfc74c88daafea2764efaad9b2ab5",
+    "public_path": "suites/long-context/core/public-fixtures/C-M/workspace/schema/route.json",
+    "public_sha256": "72d3d6698e4f68de429817800c418ae7a97bfc74c88daafea2764efaad9b2ab5",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/C-M/workspace/tests/validate.py",
+    "original_sha256": "5e9e33898ac64abb907a58b121eb2529915749100bdf62b8c0ce63427258be1b",
+    "public_path": "suites/long-context/core/public-fixtures/C-M/workspace/tests/validate.py",
+    "public_sha256": "5e9e33898ac64abb907a58b121eb2529915749100bdf62b8c0ce63427258be1b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/prompt.txt",
+    "original_sha256": "9564035bcb0f6d16e85ee7e086252b57baec349e7b57246a98d52c162a464c3e",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/prompt.txt",
+    "public_sha256": "9564035bcb0f6d16e85ee7e086252b57baec349e7b57246a98d52c162a464c3e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/workspace/README.md",
+    "original_sha256": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/workspace/README.md",
+    "public_sha256": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/workspace/docs/api.md",
+    "original_sha256": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/workspace/docs/api.md",
+    "public_sha256": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/workspace/docs/decision.txt",
+    "original_sha256": "52d26753462488ad21852bc6718e21b84835f53765304d0a1e1b89d05a2a71b1",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/workspace/docs/decision.txt",
+    "public_sha256": "52d26753462488ad21852bc6718e21b84835f53765304d0a1e1b89d05a2a71b1",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/workspace/src/billing.py",
+    "original_sha256": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/workspace/src/billing.py",
+    "public_sha256": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/workspace/src/caller.py",
+    "original_sha256": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/workspace/src/caller.py",
+    "public_sha256": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/D-H/workspace/tests/public.py",
+    "original_sha256": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+    "public_path": "suites/long-context/core/public-fixtures/D-H/workspace/tests/public.py",
+    "public_sha256": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/public-fixtures/manifest.json",
+    "original_sha256": "2cf1e297c1371543148b46f9ea3b209538118ca9b93198490cd17afbbc714568",
+    "public_path": "suites/long-context/core/public-fixtures/manifest.json",
+    "public_sha256": "2cf1e297c1371543148b46f9ea3b209538118ca9b93198490cd17afbbc714568",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/recorded-tool-schemas.json",
+    "original_sha256": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "public_path": "suites/long-context/core/recorded-tool-schemas.json",
+    "public_sha256": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/schema_checks.py",
+    "original_sha256": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "public_path": "suites/long-context/core/schema_checks.py",
+    "public_sha256": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/test_lc.py",
+    "original_sha256": "7a7a50f096291693f1a3f12eded33e6d83b81ce557801c781e22e04b2a49dc48",
+    "public_path": "suites/long-context/core/test_lc.py",
+    "public_sha256": "7a7a50f096291693f1a3f12eded33e6d83b81ce557801c781e22e04b2a49dc48",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/test_step1.py",
+    "original_sha256": "38eb1d696a45954d2c839316905a5252cf6a80cb81a8922a125f021bc53bd2bc",
+    "public_path": "suites/long-context/core/test_step1.py",
+    "public_sha256": "38eb1d696a45954d2c839316905a5252cf6a80cb81a8922a125f021bc53bd2bc",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/test_step2.py",
+    "original_sha256": "78b96800b70042ea8707936f0639d9c4b71ad98f401c82fa692699f1885e19ba",
+    "public_path": "suites/long-context/core/test_step2.py",
+    "public_sha256": "78b96800b70042ea8707936f0639d9c4b71ad98f401c82fa692699f1885e19ba",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "lc-core/lc-v1.0/worker.py",
+    "original_sha256": "da2a3c3839800bd635a6bb46e5aee316b4f2aaf1cdef329055f2d32267d51183",
+    "public_path": "suites/long-context/core/worker.py",
+    "public_sha256": "da2a3c3839800bd635a6bb46e5aee316b4f2aaf1cdef329055f2d32267d51183",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/PROVENANCE.json",
+    "original_sha256": "78a1984923b06e61611f738bdf82c4ec40427d2e45ce66b10d9e34421bba458c",
+    "public_path": "suites/conformance/native/PROVENANCE.json",
+    "public_sha256": "78a1984923b06e61611f738bdf82c4ec40427d2e45ce66b10d9e34421bba458c",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/core-config-A.json",
+    "original_sha256": "613c3097161e902e8ddc8e4b0770afa6e14044a8d758c02ea288b81e9791afd7",
+    "public_path": "suites/conformance/native/core-config-A.json",
+    "public_sha256": "613c3097161e902e8ddc8e4b0770afa6e14044a8d758c02ea288b81e9791afd7",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/core-config-B.json",
+    "original_sha256": "c9968a4f829bf4e9285f423c020b6e869088af546f9385f40d7f06619fe1e99b",
+    "public_path": "suites/conformance/native/core-config-B.json",
+    "public_sha256": "c9968a4f829bf4e9285f423c020b6e869088af546f9385f40d7f06619fe1e99b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/core-config-C.json",
+    "original_sha256": "95403e4effbf47ff8db2851ab91835fc176230c942592a7e8baefb6ef36c02f1",
+    "public_path": "suites/conformance/native/core-config-C.json",
+    "public_sha256": "95403e4effbf47ff8db2851ab91835fc176230c942592a7e8baefb6ef36c02f1",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/core-system-policy.json",
+    "original_sha256": "d6c05efb7271a7ceda6ecad4227931de174f9764fb91ecf2139b2f3daeb84a26",
+    "public_path": "suites/conformance/native/core-system-policy.json",
+    "public_sha256": "d6c05efb7271a7ceda6ecad4227931de174f9764fb91ecf2139b2f3daeb84a26",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/dell_mock.py",
+    "original_sha256": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "public_path": "suites/conformance/native/dell_mock.py",
+    "public_sha256": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/fixtures.py",
+    "original_sha256": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "public_path": "suites/conformance/native/fixtures.py",
+    "public_sha256": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/integration_mock.py",
+    "original_sha256": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "public_path": "suites/conformance/native/integration_mock.py",
+    "public_sha256": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/lc_policy.py",
+    "original_sha256": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "public_path": "suites/conformance/native/lc_policy.py",
+    "public_sha256": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/mock_replay.py",
+    "original_sha256": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "public_path": "suites/conformance/native/mock_replay.py",
+    "public_sha256": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/native_audit.py",
+    "original_sha256": "2e9d704ce8b3a73810ef7273ab44a62187d6a779287ba06c768e8becfe04b52d",
+    "public_path": "suites/conformance/native/native_audit.py",
+    "public_sha256": "2e9d704ce8b3a73810ef7273ab44a62187d6a779287ba06c768e8becfe04b52d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/native_cases.py",
+    "original_sha256": "0f25efd3ef0665bcefa66fe0f565b888f23b7bbda9bc32a6fb62b8425f4d7ac2",
+    "public_path": "suites/conformance/native/native_cases.py",
+    "public_sha256": "0f25efd3ef0665bcefa66fe0f565b888f23b7bbda9bc32a6fb62b8425f4d7ac2",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/native_dell.py",
+    "original_sha256": "749a8c61854cf51c32e1590a42ca4ceba3d1316308266b2d412440dce3412b12",
+    "public_path": "suites/conformance/native/native_dell.py",
+    "public_sha256": "749a8c61854cf51c32e1590a42ca4ceba3d1316308266b2d412440dce3412b12",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/native_mock.py",
+    "original_sha256": "965f516e3780278b38e2b83258215b4f64b7a6c4c35a59515c9b5d543b5924ee",
+    "public_path": "suites/conformance/native/native_mock.py",
+    "public_sha256": "965f516e3780278b38e2b83258215b4f64b7a6c4c35a59515c9b5d543b5924ee",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/probe-matrix.json",
+    "original_sha256": "4eb66d5b9bc6eb1c6ad18a0cb60f941f0fb253ad8879fefe479882176b57b3c4",
+    "public_path": "suites/conformance/native/probe-matrix.json",
+    "public_sha256": "4eb66d5b9bc6eb1c6ad18a0cb60f941f0fb253ad8879fefe479882176b57b3c4",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/recorded-tool-schemas.json",
+    "original_sha256": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "public_path": "suites/conformance/native/recorded-tool-schemas.json",
+    "public_sha256": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/schema_checks.py",
+    "original_sha256": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "public_path": "suites/conformance/native/schema_checks.py",
+    "public_sha256": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "native/test_native.py",
+    "original_sha256": "9d21cd0c900ecc19e41c00e8da0499d8814340a3b967f304a63af923abe836b1",
+    "public_path": "suites/conformance/native/test_native.py",
+    "public_sha256": "9d21cd0c900ecc19e41c00e8da0499d8814340a3b967f304a63af923abe836b1",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/PROVENANCE.json",
+    "original_sha256": "b73ae79c40dda4ade9b3d9ce3df80956a01463ca8f93f18d7cbf94ce9c0922eb",
+    "public_path": "suites/conformance/combined/PROVENANCE.json",
+    "public_sha256": "b73ae79c40dda4ade9b3d9ce3df80956a01463ca8f93f18d7cbf94ce9c0922eb",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/archived-catalogs.json",
+    "original_sha256": "a065f842c23a16b42342132eb36399b06c00c94b16f063a3b88d1852e858fd6d",
+    "public_path": "suites/conformance/combined/archived-catalogs.json",
+    "public_sha256": "a065f842c23a16b42342132eb36399b06c00c94b16f063a3b88d1852e858fd6d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/containment.py",
+    "original_sha256": "b4f981ca3be43ef168de7c997ae27640255b58021b759f25873ce96e68dcb35a",
+    "public_path": "suites/conformance/combined/containment.py",
+    "public_sha256": "b4f981ca3be43ef168de7c997ae27640255b58021b759f25873ce96e68dcb35a",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/core-config-A.json",
+    "original_sha256": "613c3097161e902e8ddc8e4b0770afa6e14044a8d758c02ea288b81e9791afd7",
+    "public_path": "suites/conformance/combined/core-config-A.json",
+    "public_sha256": "613c3097161e902e8ddc8e4b0770afa6e14044a8d758c02ea288b81e9791afd7",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/core-config-B.json",
+    "original_sha256": "c9968a4f829bf4e9285f423c020b6e869088af546f9385f40d7f06619fe1e99b",
+    "public_path": "suites/conformance/combined/core-config-B.json",
+    "public_sha256": "c9968a4f829bf4e9285f423c020b6e869088af546f9385f40d7f06619fe1e99b",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/core-config-C.json",
+    "original_sha256": "95403e4effbf47ff8db2851ab91835fc176230c942592a7e8baefb6ef36c02f1",
+    "public_path": "suites/conformance/combined/core-config-C.json",
+    "public_sha256": "95403e4effbf47ff8db2851ab91835fc176230c942592a7e8baefb6ef36c02f1",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/core-system-policy.json",
+    "original_sha256": "d6c05efb7271a7ceda6ecad4227931de174f9764fb91ecf2139b2f3daeb84a26",
+    "public_path": "suites/conformance/combined/core-system-policy.json",
+    "public_sha256": "d6c05efb7271a7ceda6ecad4227931de174f9764fb91ecf2139b2f3daeb84a26",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/dell_mock.py",
+    "original_sha256": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "public_path": "suites/conformance/combined/dell_mock.py",
+    "public_sha256": "043e43cde1e6c1d3cba2f5a955ba6fb40eb015bc08232779c5e28930636cb0a0",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/fixture_gate.py",
+    "original_sha256": "159c3fbbad3350caa2536488d6a68314733045912dcbe17dd6b04c51590ff4b3",
+    "public_path": "suites/conformance/combined/fixture_gate.py",
+    "public_sha256": "159c3fbbad3350caa2536488d6a68314733045912dcbe17dd6b04c51590ff4b3",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/fixtures.py",
+    "original_sha256": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "public_path": "suites/conformance/combined/fixtures.py",
+    "public_sha256": "cb5946ba8ee7820769b8b871132597f5b87ad7e6dfcfbf8baee177f4c3fcbb1f",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/gate-matrix.json",
+    "original_sha256": "24ea7ec92ad36ea6b525cfca1775a4d2b1972fe8968ce385a9f80115982553b4",
+    "public_path": "suites/conformance/combined/gate-matrix.json",
+    "public_sha256": "24ea7ec92ad36ea6b525cfca1775a4d2b1972fe8968ce385a9f80115982553b4",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/gate_audit.py",
+    "original_sha256": "0a0d4d307d3ce76551b7d19aaf86c5a3cba1e9f422835c6c196b80ab12250488",
+    "public_path": "suites/conformance/combined/gate_audit.py",
+    "public_sha256": "0a0d4d307d3ce76551b7d19aaf86c5a3cba1e9f422835c6c196b80ab12250488",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/gate_dell.py",
+    "original_sha256": "e7d4b93024e461d255534ea39ff7996702821ca7839a387bd61c42bb65ecc265",
+    "public_path": "suites/conformance/combined/gate_dell.py",
+    "public_sha256": "e7d4b93024e461d255534ea39ff7996702821ca7839a387bd61c42bb65ecc265",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/gate_mock.py",
+    "original_sha256": "5b4b518aaa204c7c01acd03d0379ec398f2854b9f39efd458d32625049ad56cb",
+    "public_path": "suites/conformance/combined/gate_mock.py",
+    "public_sha256": "5b4b518aaa204c7c01acd03d0379ec398f2854b9f39efd458d32625049ad56cb",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/integration_mock.py",
+    "original_sha256": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "public_path": "suites/conformance/combined/integration_mock.py",
+    "public_sha256": "7b02f601fba334c55a4d25097d2028c3eb8495c8cd3ae959cafe849f81895ebd",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/lc_policy.py",
+    "original_sha256": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "public_path": "suites/conformance/combined/lc_policy.py",
+    "public_sha256": "6694ecdd069cc756c1c56d9d10d7b2d185e616a223d7c005a0135e2998cbba44",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/mock_replay.py",
+    "original_sha256": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "public_path": "suites/conformance/combined/mock_replay.py",
+    "public_sha256": "62593bc711555a718a9776525250208371ba8ba56eff476412a38095c1634a34",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/native_audit.py",
+    "original_sha256": "2e9d704ce8b3a73810ef7273ab44a62187d6a779287ba06c768e8becfe04b52d",
+    "public_path": "suites/conformance/combined/native_audit.py",
+    "public_sha256": "2e9d704ce8b3a73810ef7273ab44a62187d6a779287ba06c768e8becfe04b52d",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/native_cases.py",
+    "original_sha256": "0f25efd3ef0665bcefa66fe0f565b888f23b7bbda9bc32a6fb62b8425f4d7ac2",
+    "public_path": "suites/conformance/combined/native_cases.py",
+    "public_sha256": "0f25efd3ef0665bcefa66fe0f565b888f23b7bbda9bc32a6fb62b8425f4d7ac2",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/probe-matrix.json",
+    "original_sha256": "4eb66d5b9bc6eb1c6ad18a0cb60f941f0fb253ad8879fefe479882176b57b3c4",
+    "public_path": "suites/conformance/combined/probe-matrix.json",
+    "public_sha256": "4eb66d5b9bc6eb1c6ad18a0cb60f941f0fb253ad8879fefe479882176b57b3c4",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/recorded-tool-schemas.json",
+    "original_sha256": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "public_path": "suites/conformance/combined/recorded-tool-schemas.json",
+    "public_sha256": "9a8a900c450ecf562a6e79f94f32f274dff5ea12742ca7b641ce6bef35a7be11",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/replay_gate.py",
+    "original_sha256": "281dea0a00c0cb73ddbfffae9010ce2d2f6e2958efb2f4c694a436a6c293902e",
+    "public_path": "suites/conformance/combined/replay_gate.py",
+    "public_sha256": "281dea0a00c0cb73ddbfffae9010ce2d2f6e2958efb2f4c694a436a6c293902e",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/schema_checks.py",
+    "original_sha256": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "public_path": "suites/conformance/combined/schema_checks.py",
+    "public_sha256": "d9d7919d2561ff49b8db1116390f8b01038f2fb4b3747b7256a6049c3fc76265",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "combined/test_gate.py",
+    "original_sha256": "5a29351eeb2f893cb6e7b39443cd6e089aa97f8f4052ad9e02b96a893e06d147",
+    "public_path": "suites/conformance/combined/test_gate.py",
+    "public_sha256": "5a29351eeb2f893cb6e7b39443cd6e089aa97f8f4052ad9e02b96a893e06d147",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "replay_gate_r1.py",
+    "original_sha256": "2c385f92f1452be62df4c450e97d2c2b6843512604fac7f8e5a9568aac19693c",
+    "public_path": "suites/conformance/combined/replay_gate_r1.py",
+    "public_sha256": "2c385f92f1452be62df4c450e97d2c2b6843512604fac7f8e5a9568aac19693c",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "tkcs-long-context-evaluation-lc-v1.0-reconciled.md",
+    "original_sha256": "8420e1b3d76fb7a178bb6bec7b9f3b74c2fc355976643a652df8351296f2d048",
+    "public_path": "methodology/tkcs-long-context-evaluation-lc-v1.0-reconciled.md",
+    "public_sha256": "38e248b54aae36d40f38a69cd77c241503a93b6a10422a4309c2366844d1c4e8",
+    "disposition": "redacted derivative"
+  },
+  {
+    "source": "tkcs-review-gate-1-reconciliation.md",
+    "original_sha256": "e1f9da3c98abe3b2d9a2aacc832b08a829db3416d702c1083a8c241101a2f911",
+    "public_path": "methodology/tkcs-review-gate-1-reconciliation.md",
+    "public_sha256": "e1f9da3c98abe3b2d9a2aacc832b08a829db3416d702c1083a8c241101a2f911",
+    "disposition": "byte-identical candidate"
+  },
+  {
+    "source": "phase4b-regression-contract-v1.0.md",
+    "original_sha256": "5137e5bd0b39b941c5b83b60fa1f432275398cd0386a1114f3064ab822b5f527",
+    "public_path": "methodology/phase4b-regression-contract-v1.0.md",
+    "public_sha256": "5137e5bd0b39b941c5b83b60fa1f432275398cd0386a1114f3064ab822b5f527",
+    "disposition": "byte-identical candidate"
+  }
+]

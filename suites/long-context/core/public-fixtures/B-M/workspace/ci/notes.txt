@@ -1,0 +1,1 @@
+Archived incident notes: do not infer deployment status from build results.

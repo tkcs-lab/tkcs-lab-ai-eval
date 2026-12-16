@@ -1,0 +1,23 @@
+{
+  "source_sha256": {
+    "tkcs-regression-kit-v7.13.zip": "4e7cc7509aa38d9815cc397a40f4e03e0b27261ff6f315ad72f55fd10a2bfe3c",
+    "opencode-local-model-evaluation-v7.13.md": "eb81c19a3562e5d1311d855a14d6f940fe6c52deead0666688ba894714f41d1e",
+    "tkcs-v7.14-lc-step2-mock.zip": "a45896b2ba9d9ed5c133e804f1c048f75883b3067d883ad5e57643b61ba30be2",
+    "tkcs-v7.14-lc-step2d-native.zip": "1cfe3e2247bff552c3feaf48d03fc9f2028519beafedbbc6d10e1837fa247678",
+    "lc-step2-results.rXADsfKz-combined.tar.gz": "5621c898abf502b9ae01e4f66fa8e8cc9ac6d34d3373623785107a2d89b83d5b",
+    "lc-step2d-results.ZoF1ylEj-batch3.tar.gz": "6dadc81a0094bba9d3fcdfffbf418225bee1fb83e47c83ceca100a457a4b957b",
+    "tkcs-v7.14-step2d-final-audit.json": "707d4fc28174c86d13fbeb62f121f9a0eb67e70290b07065c081084d7052253a",
+    "tkcs-long-context-evaluation-lc-v1.0-reconciled.md": "8420e1b3d76fb7a178bb6bec7b9f3b74c2fc355976643a652df8351296f2d048"
+  },
+  "historical_checksum_matches": 110,
+  "nested_r7_zip_sha256": "0ae2913aee9141189d8ae78a8e24c4d974687d0387397636bc2488476f161cfe",
+  "source_files_unchanged": true,
+  "scope": "references only; do not delete or replace original archives",
+  "pilot": [
+    "read_allowed",
+    "shell_allowed",
+    "read_git"
+  ],
+  "offline_only": true,
+  "live_scoring_authorized": false
+}

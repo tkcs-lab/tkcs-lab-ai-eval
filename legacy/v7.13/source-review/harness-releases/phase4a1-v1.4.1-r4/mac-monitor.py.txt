@@ -1,0 +1,16 @@
+"""Run as worker on Mac. Stdlib only; no setting changes. Streams JSONL over SSH."""
+import subprocess,os,time,json,re,plistlib,pathlib,urllib.request
+ENV={'OLLAMA_CONTEXT_LENGTH':'32768','OLLAMA_MAX_LOADED_MODELS':'2','OLLAMA_NUM_PARALLEL':'1','OLLAMA_KEEP_ALIVE':'5m','OLLAMA_FLASH_ATTENTION':'1','OLLAMA_KV_CACHE_TYPE':'q8_0','OLLAMA_NO_CLOUD':'1'}
+HOST='http://192.0.2.100:11434'
+def cmd(*args): return subprocess.check_output(args,text=True,timeout=5).strip()
+def api(path):
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(HOST+path,timeout=5) as r: return json.load(r)
+plist=plistlib.loads((pathlib.Path.home()/'Library/LaunchAgents/example.ollama.plist').read_bytes())
+active=cmd('/bin/launchctl','print',f'gui/{os.getuid()}/example.ollama')
+configured={k:plist.get('EnvironmentVariables',{}).get(k) for k in ENV}
+observed={k:(re.search(r'^\s*'+k+r'\s*=>\s*([^\n]+)',active,re.M).group(1).strip() if re.search(r'^\s*'+k+r'\s*=>\s*([^\n]+)',active,re.M) else None) for k in ENV}
+print(json.dumps({'type':'preflight','wall_ns':time.time_ns(),'configured':configured,'active':observed,'version':api('/api/version'),'macos':cmd('/usr/bin/sw_vers','-productVersion'),'memsize':int(cmd('/usr/sbin/sysctl','-n','hw.memsize'))}),flush=True)
+while True:
+    start=time.monotonic(); vm=cmd('/usr/bin/vm_stat'); pressure=cmd('/usr/bin/memory_pressure'); free=int(re.search(r'System-wide memory free percentage:\s*(\d+)%',pressure)[1]); swap=int(re.search(r'Swapouts:\s*(\d+)',vm)[1]); swapin=int(re.search(r'Swapins:\s*(\d+)',vm)[1]); page=int(re.search(r'page size of (\d+)',vm)[1]); cap=int(cmd('/usr/sbin/sysctl','-n','iogpu.wired_limit_mb'))
+    print(json.dumps({'type':'sample','wall_ns':time.time_ns(),'monotonic_ns':time.monotonic_ns(),'cap_mib':cap,'free_indicator':free,'swapouts':swap,'swapins':swapin,'page_bytes':page,'models':api('/api/ps')['models']}),flush=True)
+    time.sleep(max(0,5-(time.monotonic()-start)))

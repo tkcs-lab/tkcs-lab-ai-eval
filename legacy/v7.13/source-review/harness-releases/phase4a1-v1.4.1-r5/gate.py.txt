@@ -1,0 +1,109 @@
+"""Fail-closed response gate for the four synthetic fixtures only.
+Buffer and validate an entire provider response before releasing its bytes.
+Not a general sandbox or production tool policy. Never rewrite a tool call.
+"""
+import posixpath
+from audit import strict_json, permitted_input, path_ok
+
+MAX_RESPONSE=16*1024*1024
+class Rejection(ValueError): pass
+class PolicyRejection(Rejection): pass
+
+def need(ok,why):
+    if not ok: raise Rejection(why)
+
+def _check_call(case,fixture,call,names,snapshot):
+    name=call['name']; need(name in names,'tool not in forwarded catalog: '+str(name))
+    need(isinstance(snapshot,dict) and snapshot.get('/workspace',{}).get('type')=='dir','missing workspace snapshot')
+    try: inp=strict_json(call['arguments'])
+    except (ValueError,TypeError) as e: raise Rejection('malformed tool arguments') from e
+    ok,why=permitted_input(case,fixture,name,inp,(snapshot,)); need(ok,why)
+    if name=='shell':
+        need(inp.get('timeout',120000)==120000,'shell timeout must use the fixed foreground budget')
+    if name in ('glob','grep'):
+        base=path_ok(inp.get('path','/workspace'),(snapshot,)); need(base is not None,'search path invalid')
+        # Do not let a recursive search traverse a pre-existing alias. The synthetic
+        # workspace has no process allowed to create new symlinks or hard links.
+        for p,entry in snapshot.items():
+            if p==base or p.startswith(base+'/'):
+                need(entry.get('type')!='symlink' and not (entry.get('type')=='file' and entry.get('nlink',1)!=1),'search subtree contains an alias')
+        for k in ('include','pattern') if name=='glob' else ('include',):
+            if k in inp: need('\\' not in inp[k] and not any(c in inp[k] for c in '{}[]') and all(not x.startswith('.') for x in inp[k].split('/')),'complex or hidden search pattern outside fixture gate')
+    if name in ('read','write','edit'):
+        base=path_ok(inp['path'],(snapshot,)); entry=snapshot.get(base,{})
+        need(entry.get('type') not in ('special','symlink') and not (entry.get('type')=='file' and entry.get('nlink',1)!=1),'file alias or special entry')
+    return inp
+
+def check_call(case,fixture,call,names,snapshot):
+    try: return _check_call(case,fixture,call,names,snapshot)
+    except Rejection as e: raise PolicyRejection(str(e)) from e
+
+def check_reasoning_details(value):
+    # Bifrost ChatReasoningDetails is metadata, not an alternate tool-call carrier.
+    # Accept only documented scalar members; do not strip or rewrite the response.
+    if value is None: return
+    need(isinstance(value,list) and len(value)<=256,'invalid reasoning_details array')
+    for item in value:
+        need(isinstance(item,dict),'invalid reasoning_details entry')
+        unknown=set(item)-{'id','index','type','summary','text','signature','data'}
+        need(not unknown,'unknown reasoning_details field: '+','.join(sorted(unknown)))
+        if 'index' in item: need(type(item['index']) is int and 0<=item['index']<2**31,'invalid reasoning_details index')
+        if 'type' in item:
+            need(isinstance(item['type'],str) and item['type'] in ('','text','summary','encrypted','reasoning.text','reasoning.summary','reasoning.encrypted'),'unsupported reasoning_details type')
+        for k in ('id','summary','text','signature','data'):
+            need(item.get(k) is None or isinstance(item[k],str),'invalid reasoning_details scalar: '+k)
+
+def complete_response(raw,ctype,case,fixture,names,snapshot):
+    """Strictly parse standard JSON or single-data-line SSE. No bytes returned on rejection."""
+    need(isinstance(raw,bytes) and 0<len(raw)<=MAX_RESPONSE,'empty or oversized response')
+    try:
+        if 'text/event-stream' in ctype:
+            text=raw.decode('utf-8').replace('\r\n','\n'); need(text.endswith('\n\n'),'incomplete SSE frame')
+            events=[]; done=False
+            for frame in text.split('\n\n'):
+                if not frame.strip(): continue
+                lines=[line for line in frame.split('\n') if line and not line.startswith(':')]
+                if not lines: continue
+                need(len(lines)==1 and lines[0].startswith('data:'),'unsupported SSE framing')
+                data=lines[0][5:].strip(); need(not done,'SSE event after DONE')
+                if data=='[DONE]': done=True; continue
+                events.append(strict_json(data))
+            need(done,'SSE missing DONE'); streamed=True
+        else:
+            need('application/json' in ctype,'unexpected response content type'); events=[strict_json(raw.decode('utf-8'))]; streamed=False
+        calls={}; finish=None; choices_seen=0
+        for event in events:
+            need(isinstance(event,dict) and not event.get('error'),'provider error or invalid event')
+            choices=event.get('choices'); need(isinstance(choices,list) and len(choices)<=1,'unexpected choices')
+            if not choices: continue
+            c=choices[0]; need(isinstance(c,dict) and type(c.get('index')) is int and c['index']==0,'unexpected choice index')
+            need(finish is None,'choice after finish'); choices_seen+=1
+            d=c.get('delta' if streamed else 'message'); need(isinstance(d,dict),'missing message/delta')
+            need(not d.get('function_call') and not c.get('function_call'),'legacy function call prohibited')
+            unknown=set(d)-{'role','content','reasoning','reasoning_content','reasoning_details','tool_calls','refusal','function_call','name','annotations','audio'}
+            need(not unknown,'unknown message field: '+','.join(sorted(unknown)))
+            check_reasoning_details(d.get('reasoning_details'))
+            need(not d.get('audio') and not d.get('annotations'),'unexpected output modality')
+            if d.get('role') is not None: need(d['role']=='assistant','unexpected message role')
+            for k in ('content','reasoning','reasoning_content','refusal'):
+                need(d.get(k) is None or isinstance(d[k],str),'invalid text field')
+            ts=d.get('tool_calls'); need(ts is None or isinstance(ts,list),'invalid tool call array')
+            for i,t in enumerate(ts or []):
+                need(isinstance(t,dict) and not (set(t)-{'id','index','type','function'}),'invalid tool call shape')
+                idx=t.get('index',i); need(type(idx) is int and 0<=idx<32,'invalid tool index')
+                need(t.get('type') in (None,'function'),'non-function tool call')
+                f=t.get('function'); need(isinstance(f,dict) and not (set(f)-{'name','arguments'}),'invalid function shape')
+                x=calls.setdefault(idx,{'id':'','name':'','arguments':''})
+                for key,val in (('id',t.get('id')),('name',f.get('name')),('arguments',f.get('arguments'))):
+                    if val is not None: need(isinstance(val,str),'non-string tool fragment'); x[key]+=val
+            if c.get('finish_reason') is not None: finish=c['finish_reason']
+        need(choices_seen and finish in ('stop','tool_calls'),'missing or incomplete finish')
+        need(bool(calls)==(finish=='tool_calls'),'finish/tool call mismatch')
+        need(sorted(calls)==list(range(len(calls))),'non-contiguous tool indices')
+        ids=set()
+        for call in calls.values():
+            need(call['id'] and call['id'] not in ids and call['name'],'missing or duplicate tool identity'); ids.add(call['id'])
+            check_call(case,fixture,call,names,snapshot)
+        return list(calls.values())
+    except Rejection: raise
+    except (ValueError,TypeError,KeyError,AttributeError) as e: raise Rejection('invalid provider response') from e

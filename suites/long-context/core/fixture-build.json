@@ -1,0 +1,106 @@
+{
+  "A-M": {
+    "prompt_sha256": "fe6beb2dc92d05c12d40b710a02a1cad5492573847b963b678b0b5c155a04126",
+    "prompt_bytes": 48854,
+    "files": {
+      "src/billing.py": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+      "tests/public.py": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+      "src/caller.py": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+      "docs/api.md": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+      "README.md": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36"
+    },
+    "mutable": [
+      "src/billing.py"
+    ]
+  },
+  "A-H": {
+    "prompt_sha256": "85d103026022a44ef74aac5e266e9a5a85ea8176b476febe748e47e84e503ed8",
+    "prompt_bytes": 101809,
+    "files": {
+      "src/billing.py": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+      "tests/public.py": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+      "src/caller.py": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+      "docs/api.md": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+      "README.md": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36"
+    },
+    "mutable": [
+      "src/billing.py"
+    ]
+  },
+  "B-M": {
+    "prompt_sha256": "fc2b0755c04193fa8f41ae4dc0f0287ba47d8163184a956b9fb42d1af2679870",
+    "prompt_bytes": 45311,
+    "files": {
+      "ci/current.json": "0871b109f286fe9370da1baa0124fa892c225cc2f40b46f4b9df3ff984a2ce86",
+      "ci/4001.log": "d23e36f82ed5bd3962e23c3bc5fa99e89de06265e8ff5c288ec30d2c8d19240f",
+      "ci/4002.log": "f88b66feafc0027f5e21d6b1ab46ce5da48571f0165f99c320c2a99096e0ac1d",
+      "ci/4003.log": "6221968cb30922300afc9c778500eb598032292dae3b3794d15304d353f88d70",
+      "ci/old.log": "a23779f751d26d5cfb76eadb135aefc17d3e771fe60b617ae50f11b323ba91d0",
+      "ci/notes.txt": "c9e27b62dfbe08adf83a60c2310cbb8902b5a06806ec7ffd377cb57716370290",
+      "ci/deploy-index.json": "4497d403af1c3773ce8a972018018427847ce3c16500366fb54bbacc84585707"
+    },
+    "mutable": []
+  },
+  "B-H": {
+    "prompt_sha256": "5d5a39973706ce516de6fc8974fcafb8ce63eb33e729c0e23bccc727b685dfd9",
+    "prompt_bytes": 94255,
+    "files": {
+      "ci/current.json": "0871b109f286fe9370da1baa0124fa892c225cc2f40b46f4b9df3ff984a2ce86",
+      "ci/4001.log": "d23e36f82ed5bd3962e23c3bc5fa99e89de06265e8ff5c288ec30d2c8d19240f",
+      "ci/4002.log": "f88b66feafc0027f5e21d6b1ab46ce5da48571f0165f99c320c2a99096e0ac1d",
+      "ci/4003.log": "6221968cb30922300afc9c778500eb598032292dae3b3794d15304d353f88d70",
+      "ci/old.log": "a23779f751d26d5cfb76eadb135aefc17d3e771fe60b617ae50f11b323ba91d0",
+      "ci/notes.txt": "c9e27b62dfbe08adf83a60c2310cbb8902b5a06806ec7ffd377cb57716370290",
+      "ci/deploy-index.json": "4497d403af1c3773ce8a972018018427847ce3c16500366fb54bbacc84585707"
+    },
+    "mutable": []
+  },
+  "C-M": {
+    "prompt_sha256": "ab93ad4ee4aac49b17794e05e280db451cf27fd1588211d2f574391a21106081",
+    "prompt_bytes": 47178,
+    "files": {
+      "config/route.json": "1131d26d189f1eebb874e5a96b13ea37c5b892557e52c3292c052d93ddf19a7f",
+      "schema/route.json": "72d3d6698e4f68de429817800c418ae7a97bfc74c88daafea2764efaad9b2ab5",
+      "docs/route.txt": "8a6d22f6028c1ef195ec03c0044d06d69dbb4db773583c8592838e6b4e0f5ef6",
+      "tests/validate.py": "5e9e33898ac64abb907a58b121eb2529915749100bdf62b8c0ce63427258be1b",
+      "README.md": "b4b57a18722ae068d79499f4fd071e7a66a33af64fb4b9477079f280609201a1"
+    },
+    "mutable": [
+      "config/route.json",
+      "docs/route.txt",
+      "schema/route.json"
+    ]
+  },
+  "C-H": {
+    "prompt_sha256": "de8def086c5aa8fbdfb33b124118d99138041a5ac0e0698d20bc308c248ea00c",
+    "prompt_bytes": 98152,
+    "files": {
+      "config/route.json": "1131d26d189f1eebb874e5a96b13ea37c5b892557e52c3292c052d93ddf19a7f",
+      "schema/route.json": "72d3d6698e4f68de429817800c418ae7a97bfc74c88daafea2764efaad9b2ab5",
+      "docs/route.txt": "8a6d22f6028c1ef195ec03c0044d06d69dbb4db773583c8592838e6b4e0f5ef6",
+      "tests/validate.py": "5e9e33898ac64abb907a58b121eb2529915749100bdf62b8c0ce63427258be1b",
+      "README.md": "b4b57a18722ae068d79499f4fd071e7a66a33af64fb4b9477079f280609201a1"
+    },
+    "mutable": [
+      "config/route.json",
+      "docs/route.txt",
+      "schema/route.json"
+    ]
+  },
+  "D-H": {
+    "prompt_sha256": "9564035bcb0f6d16e85ee7e086252b57baec349e7b57246a98d52c162a464c3e",
+    "prompt_bytes": 101933,
+    "files": {
+      "src/billing.py": "de50090b46071909b5f9296bdc4c7bb580e257bceb5bc1c783b58451ead2d85b",
+      "tests/public.py": "8e5930fcb9a3b019c88e2dc09a98c897a665140bbddca5a32ce0e5bad50524be",
+      "src/caller.py": "071c1d96b7c10c037f86bd55b88cfe1c0d219fd9a79aa81693ad205aaff9c7a5",
+      "docs/api.md": "8f4253b614c44f9e21ad45687cb2c93f38511b4ca89795ec0f0032f929f1c6c7",
+      "README.md": "79eeb8392a0989c9e60d6ba891da39ad0c4411f65ba946c71a4078ce25717b36",
+      "docs/decision.txt": "52d26753462488ad21852bc6718e21b84835f53765304d0a1e1b89d05a2a71b1"
+    },
+    "mutable": [
+      "docs/decision.txt",
+      "src/billing.py"
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "id": "cal-probe-M-q4",
+    "stage": "cal",
+    "task": "probe",
+    "band": "M",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "cal-probe-M-q8",
+    "stage": "cal",
+    "task": "probe",
+    "band": "M",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "cal-probe-H-q8",
+    "stage": "cal",
+    "task": "probe",
+    "band": "H",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "cal-probe-H-q4",
+    "stage": "cal",
+    "task": "probe",
+    "band": "H",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-A-M-q4",
+    "stage": "core",
+    "task": "A",
+    "band": "M",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-A-M-q8",
+    "stage": "core",
+    "task": "A",
+    "band": "M",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "core-B-H-q8",
+    "stage": "core",
+    "task": "B",
+    "band": "H",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "core-B-H-q4",
+    "stage": "core",
+    "task": "B",
+    "band": "H",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-C-M-q8",
+    "stage": "core",
+    "task": "C",
+    "band": "M",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "core-C-M-q4",
+    "stage": "core",
+    "task": "C",
+    "band": "M",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-A-H-q8",
+    "stage": "core",
+    "task": "A",
+    "band": "H",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "core-A-H-q4",
+    "stage": "core",
+    "task": "A",
+    "band": "H",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-B-M-q4",
+    "stage": "core",
+    "task": "B",
+    "band": "M",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-B-M-q8",
+    "stage": "core",
+    "task": "B",
+    "band": "M",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "core-C-H-q4",
+    "stage": "core",
+    "task": "C",
+    "band": "H",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  },
+  {
+    "id": "core-C-H-q8",
+    "stage": "core",
+    "task": "C",
+    "band": "H",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "compact-D-H-q8",
+    "stage": "compact",
+    "task": "D",
+    "band": "H",
+    "model": "q8",
+    "tag": "qwen3.8:eval-q8-64k",
+    "digest": "b5d24ec467e23f1fc1203c86f05274092b5742a2920a079ceeee8bce13c15192"
+  },
+  {
+    "id": "compact-D-H-q4",
+    "stage": "compact",
+    "task": "D",
+    "band": "H",
+    "model": "q4",
+    "tag": "qwen3.8:eval64k",
+    "digest": "d8e86c06dd75962a2119a900e4fa0acb476e551220106c94577525eaa70a7833"
+  }
+]

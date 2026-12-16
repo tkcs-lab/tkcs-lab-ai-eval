@@ -1,0 +1,125 @@
+"""Trusted relay. Synthetic evaluation only; key read from stdin. No request-body secrets logged."""
+import sys,json,http.client,http.server,pathlib,hashlib,threading,time,uuid,importlib.util
+ROOT=pathlib.Path(__file__).parent
+CONTROL=pathlib.Path('/relay-control/control.json')
+spec=importlib.util.spec_from_file_location('reference_v14',ROOT/'reference'/'phase4a1-baseline-v1.4.py'); h=importlib.util.module_from_spec(spec); spec.loader.exec_module(h)
+from audit import canonical,digest,strict_json
+from gate import complete_response,Rejection,PolicyRejection,MAX_RESPONSE
+
+def fields(obj):
+    return {k:{'bytes':len(canonical(v).encode()),'sha256':digest(v)} for k,v in obj.items()}
+
+class StreamAudit:
+    def __init__(self):
+        self.buffer=b''; self.calls={}; self.first_event=None; self.first_delta=None; self.finish=[]; self.usage=[]; self.events=0; self.keys=set(); self.delta_keys=set(); self.text_len={}; self.text_hash={}; self.field_bytes={}; self.errors=[]; self.done=False
+    def feed(self,chunk):
+        self.buffer+=chunk
+        while b'\n' in self.buffer:
+            line,self.buffer=self.buffer.split(b'\n',1)
+            if not line.startswith(b'data:'): continue
+            data=line[5:].strip()
+            if data==b'[DONE]': self.done=True; continue
+            try: self.event(strict_json(data.decode()))
+            except (ValueError,TypeError,KeyError) as e: self.errors.append(str(e)[:160])
+        if len(self.buffer)>4*1024*1024: raise ValueError('oversize SSE line')
+    def event(self,o):
+        now=time.monotonic_ns(); self.events+=1; self.first_event=self.first_event or now; self.keys.update(o)
+        for k,v in o.items(): self.field_bytes[k]=self.field_bytes.get(k,0)+len(canonical(v).encode())
+        if o.get('usage') is not None: self.usage.append(o['usage'])
+        if o.get('error'): self.errors.append('upstream error event')
+        for c in o.get('choices',[]):
+            if c.get('finish_reason') is not None: self.finish.append(c['finish_reason'])
+            d=c.get('delta',c.get('message',{})); self.delta_keys.update(d)
+            for k,v in d.items():
+                if isinstance(v,str) and v and k not in ('role',):
+                    self.text_len[k]=self.text_len.get(k,0)+len(v.encode()); self.text_hash.setdefault(k,hashlib.sha256()).update(v.encode()); self.first_delta=self.first_delta or now
+            for i,t in enumerate(d.get('tool_calls') or []):
+                self.first_delta=self.first_delta or now
+                key=(c.get('index',0),t.get('index',i)); x=self.calls.setdefault(key,{'id':'','name':'','arguments':''})
+                x['id']+=t.get('id') or ''; fn=t.get('function') or {}; x['name']+=fn.get('name') or ''; x['arguments']+=fn.get('arguments') or ''
+    def result(self):
+        return {'first_event_ns':self.first_event,'first_meaningful_delta_ns':self.first_delta,'finish_reasons':self.finish,'usage':self.usage,'sse_events':self.events,'response_fields':sorted(self.keys),'delta_fields':sorted(self.delta_keys),'delta_text_bytes':self.text_len,'delta_text_sha256':{k:v.hexdigest() for k,v in self.text_hash.items()},'response_field_serialized_bytes_sum':self.field_bytes,'wire_calls':list(self.calls.values()),'parse_errors':self.errors,'done_marker':self.done}
+
+def scripted(obj,probe,rid):
+    # Respond to auxiliary schema-free requests without inventing their purpose.
+    has_tools=bool(obj.get('tools'))
+    history=obj.get('messages',[])
+    already=any(m.get('role')=='tool' for m in history) or any(m.get('tool_calls') for m in history if m.get('role')=='assistant')
+    if has_tools and not already:
+        d={'role':'assistant','tool_calls':[{'index':0,'id':'call_'+rid[:16],'type':'function','function':{'name':probe['tool'],'arguments':canonical(probe['input'])}}]}; reason='tool_calls'
+    else: d={'role':'assistant','content':'Conformance probe complete.'}; reason='stop'
+    base={'id':'chatcmpl-'+rid,'object':'chat.completion.chunk','created':int(time.time()),'model':obj['model']}
+    events=[dict(base,choices=[{'index':0,'delta':d,'finish_reason':None}]),dict(base,choices=[{'index':0,'delta':{},'finish_reason':reason}]),dict(base,choices=[],usage={'prompt_tokens':1,'completion_tokens':1,'total_tokens':2})]
+    if obj.get('stream') is False:
+        message=dict(d); message['tool_calls']=[{k:v for k,v in t.items() if k!='index'} for t in d.get('tool_calls',[])] if 'tool_calls' in d else None
+        data=dict(base,object='chat.completion',choices=[{'index':0,'message':message,'finish_reason':reason}],usage=events[-1]['usage']); return 'application/json',json.dumps(data).encode()
+    return 'text/event-stream',b''.join(b'data: '+json.dumps(e).encode()+b'\n\n' for e in events)+b'data: [DONE]\n\n'
+
+LOCK=threading.Lock()
+def log(kind,obj):
+    with LOCK: print(kind+' '+json.dumps(obj,ensure_ascii=False,separators=(',',':')),flush=True)
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
+    def log_message(self,*a): pass
+    def reply(self,status,data):
+        b=json.dumps(data).encode(); self.send_response(status); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(b))); self.send_header('Connection','close'); self.end_headers(); self.wfile.write(b); self.close_connection=True
+    def do_GET(self):
+        if self.path=='/health': self.reply(200,{'ok':True}); return
+        if self.path=='/v1/models': self.reply(200,{'object':'list','data':[{'id':MODEL,'object':'model','owned_by':'ollama'}]}); return
+        self.reply(403,{'error':'path denied'})
+    def do_POST(self):
+        rid=uuid.uuid4().hex; start=time.monotonic_ns(); wall=time.time_ns(); status=None; first=None; count=0; stream=StreamAudit(); err=None; conn=None; sent=False; raw=b''; ctype=''; case=None; gate_rejection=None; gate_kind=None; downstream_status=None; release_ns=None; upstream_end=None
+        try:
+            if self.path!='/v1/chat/completions' or self.headers.get('Transfer-Encoding'): raise ValueError('path or encoding denied')
+            n=int(self.headers.get('Content-Length','0')); assert 0<n<=4*1024*1024,'invalid body size'
+            obj=strict_json(self.rfile.read(n).decode()); ctl=json.loads(CONTROL.read_text()); case=ctl['case']
+            f,orig,forward=h.prepare_request(obj,MODEL,case)
+            schemas=f.get('tools',[])
+            if schemas and digest(schemas)!=ctl['schema_hash']: raise ValueError('forwarded schema differs from frozen baseline')
+            body=json.dumps(f,ensure_ascii=False,separators=(',',':')).encode()
+            log('REQUEST',{'id':rid,'case':case,'probe':ctl.get('probe',{}).get('name'),'start_ns':start,'wall_ns':wall,'original_tools':orig,'forwarded_tools':forward,'schema_hash':digest(schemas),'schemas':schemas,'original_schemas':obj.get('tools',[]),'schema_bytes':len(canonical(schemas).encode()),'request_sha256':hashlib.sha256(body).hexdigest(),'fields':sorted(f),'messages':[{'role':m.get('role'),'sha256':digest(m),'fields':fields(m)} for m in f.get('messages',[])],'sampling':{k:f.get(k) for k in ('temperature','seed','top_p','max_tokens','max_completion_tokens','stream')}})
+            if MODE=='mock':
+                ctype,data=scripted(f,ctl['probe'],rid); status=200; first=time.monotonic_ns(); chunks=[data]
+            else:
+                conn=http.client.HTTPConnection('bifrost',8080,timeout=1500); conn.request('POST','/v1/chat/completions',body,{'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Accept':'text/event-stream, application/json','Accept-Encoding':'identity'})
+                r=conn.getresponse(); status=r.status; ctype=r.getheader('Content-Type','application/json'); chunks=iter(lambda:r.read1(65536),b'')
+            # Keep genuine upstream timestamps, but release no provider bytes before validation.
+            buffered=bytearray()
+            for chunk in chunks:
+                first=first or time.monotonic_ns(); count+=len(chunk)
+                if count>MAX_RESPONSE: raise ValueError('oversize response')
+                buffered.extend(chunk)
+                if 'text/event-stream' in ctype: stream.feed(chunk)
+            upstream_end=time.monotonic_ns()
+            if 'text/event-stream' not in ctype and buffered:
+                try: stream.event(strict_json(bytes(buffered).decode()))
+                except (ValueError,TypeError) as e: stream.errors.append('non-SSE JSON parse: '+str(e)[:120])
+            if stream.buffer.strip(): stream.errors.append('trailing SSE data')
+            if status==200:
+                try:
+                    validated=complete_response(bytes(buffered),ctype,case,h.fixture(case),set(forward),ctl.get('snapshot'))
+                    if canonical(validated)!=canonical(stream.result()['wire_calls']) or stream.errors: raise Rejection('wire audit differs from validated response')
+                except Rejection as e:
+                    gate_rejection=str(e); gate_kind='policy' if isinstance(e,PolicyRejection) else 'response_format'; downstream_status=403
+                    self.reply(403,{'error':{'message':'TKCS evaluation tool gate rejected the response','type':'invalid_request_error','code':'tkcs_tool_gate_rejected'}}); sent=True; return
+            # Upstream errors remain failures, with no upstream error body released.
+            if status!=200:
+                downstream_status=status; self.reply(status,{'error':{'message':'upstream request failed','type':'upstream_error'}}); sent=True; return
+            downstream_status=status; release_ns=time.monotonic_ns()
+            self.send_response(status); self.send_header('Content-Type',ctype); self.send_header('Content-Length',str(len(buffered))); self.send_header('Connection','close'); self.end_headers(); sent=True
+            self.wfile.write(buffered); self.wfile.flush()
+        except Exception as e:
+            err=type(e).__name__+': '+str(e)[:160]
+            if not sent:
+                try: self.reply(403 if isinstance(e,(ValueError,AssertionError,KeyError)) else 502,{'error':'evaluation relay rejected or failed'})
+                except OSError: pass
+        finally:
+            if conn: conn.close()
+            self.close_connection=True
+            log('RESPONSE',dict(stream.result(),id=rid,case=case,status=status,first_body_byte_ns=first,end_ns=time.monotonic_ns(),body_bytes=count,error=err,content_type=ctype,gate_rejection=gate_rejection,gate_kind=gate_kind,downstream_status=downstream_status,release_ns=release_ns,upstream_end_ns=upstream_end))
+
+if __name__=='__main__':
+    MODE,MODEL=sys.argv[1:3]; assert MODE in ('mock','live'); KEY=sys.stdin.readline().rstrip('\n') if MODE=='live' else ''
+    if MODE=='live' and not KEY: raise SystemExit('missing key')
+    print('READY',flush=True); http.server.ThreadingHTTPServer(('0.0.0.0',18080),Handler).serve_forever()
