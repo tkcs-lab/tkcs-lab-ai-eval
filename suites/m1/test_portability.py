@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import signal
@@ -150,6 +151,59 @@ class LoopTests(unittest.TestCase):
         for key in ('f_blocks', 'f_bavail', 'f_favail'):
             with patch.object(self.usage, key, 0), self.assertRaises(ValueError):
                 self.verify()
+
+
+# Exact SecurityOptions array supplied by the Dell maintainer.
+DELL_SECURITY = ['name=apparmor,profile=default', 'name=seccomp,profile=builtin', 'name=cgroupns']
+
+
+class DockerSecurityTests(unittest.TestCase):
+    def test_recorded_dell_preflight(self):
+        # The remaining daemon values and external observations are fixtures.
+        info = dict(SecurityOptions=DELL_SECURITY, CgroupVersion='2', LoggingDriver='local',
+                    ServerVersion='test', Plugins={'Log': ['json-file']}, DockerRootDir='/var/lib/docker',
+                    NCPU=8, MemoryLimit=True, SwapLimit=True, PidsLimit=True, CpuCfsQuota=True)
+        image = dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={'Volumes': None})
+        answers = ['unix:///var/run/docker.sock', json.dumps(info), json.dumps([image]), '', '']
+        with (tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out,
+              patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
+              patch.object(host, 'no_tracers'), patch.object(host, 'proc_access'),
+              patch.object(host, 'behavior') as behavior, patch.object(host, 'tracer_authority'),
+              patch.object(Path, 'samefile', return_value=True), patch.object(Path, 'is_socket', return_value=True),
+              patch.object(Path, 'read_text', side_effect=['cpu memory pids', '1', 'MemAvailable: 28311552 kB']),
+              patch.object(host, 'docker', side_effect=answers), patch.object(host, 'detached'),
+              patch.object(host, 'storage_bound', return_value=host.RESERVE),
+              patch.object(host.shutil, 'disk_usage', return_value=Mock(free=80 << 30)),
+              patch.object(host, 'output', side_effect=['revision', '', 'strace -- version 6.19',
+                                                        'timeout (uutils coreutils) 0.10.0', '20971520 4096'])):
+            self.assertEqual(host.preflight(Path(tmp).resolve()), (host.RESERVE, 'isolated'))
+        behavior.assert_called_once_with('isolated')
+        for label in ('name=apparmor', 'name=seccomp,profile=builtin', 'name=cgroupns'):
+            self.assertIn('PASS ' + label, out.getvalue().splitlines())
+
+    def test_missing_or_malformed_apparmor(self):
+        for options in (None, {}, 'name=apparmor', [], DELL_SECURITY[1:], [None], [*DELL_SECURITY, 0],
+                        ['name=apparmor-extra'], ['name=apparmor,'], ['name=apparmor,profile='],
+                        ['name=apparmor,profile=default,profile=default'], ['name=apparmor,profile=custom']):
+            with self.subTest(options=options), self.assertRaises(trace.Blocked):
+                host.security_option(options, 'name=apparmor')
+
+    def test_disabled_or_conflicting_apparmor(self):
+        for value in ('name=apparmor,profile=unconfined', 'name=apparmor,profile=disabled',
+                      'name=apparmor,enabled=false', 'name=apparmor,profile=default,disabled=true'):
+            for options in ([value, *DELL_SECURITY[1:]], [*DELL_SECURITY, value]):
+                with self.subTest(options=options), self.assertRaises(trace.Blocked):
+                    host.security_option(options, 'name=apparmor')
+        with self.assertRaises(trace.Blocked):
+            host.security_option([*DELL_SECURITY, 'name=apparmor'], 'name=apparmor')
+
+    def test_other_security_requirements_remain_exact(self):
+        for required, invalid in ((DELL_SECURITY[1], 'name=seccomp'),
+                                  (DELL_SECURITY[1], 'name=seccomp,profile=unconfined'),
+                                  (DELL_SECURITY[2], 'name=cgroupns,enabled=false')):
+            options = [opt for opt in DELL_SECURITY if opt != required]
+            with self.subTest(invalid=invalid), self.assertRaises(trace.Blocked):
+                host.security_option([*options, invalid], required)
 
 
 class AdmissionTests(unittest.TestCase):

@@ -174,6 +174,24 @@ def local_endpoint():
     need(endpoint.startswith('unix:///') and Path(endpoint[7:]).is_socket(), 'require local Unix Docker socket')
 
 
+def security_option(options, required):
+    """Match one unambiguous daemon record, including its reviewed profile."""
+    need(isinstance(options, list), 'expected Docker security options list')
+    name = required.partition(',')[0]
+    records = []
+    for item in options:
+        need(isinstance(item, str), 'malformed Docker security option')
+        key = item.partition(',')[0]
+        need(re.fullmatch(r'name=[a-z0-9_-]+', key), 'malformed Docker security name')
+        if key == name:
+            records.append(item)
+    allowed = {required}
+    if required == 'name=apparmor':
+        allowed.add('name=apparmor,profile=default')
+    need(len(records) == 1 and records[0] in allowed,
+         'missing, ambiguous or unsupported Docker security option')
+
+
 def docker_space(info):
     root = Path(info['DockerRootDir'])
     need(root.is_absolute() and not root.is_relative_to(MOUNT), 'unexpected Docker storage')
@@ -254,8 +272,7 @@ def preflight(path, completed=0):
     check('docker-version', lambda: need(info['ServerVersion'], 'missing Docker server version'), 'daemon')
     check('cgroup-version', lambda: need(info['CgroupVersion'] == '2', 'Docker requires cgroup v2'), 'daemon')
     for option in ('name=seccomp,profile=builtin', 'name=apparmor', 'name=cgroupns'):
-        check(option, lambda: need(isinstance(info['SecurityOptions'], list)
-              and option in info['SecurityOptions'], 'missing Docker security option'), 'daemon')
+        check(option, lambda: security_option(info.get('SecurityOptions'), option), 'daemon')
     for field in ('MemoryLimit', 'SwapLimit', 'PidsLimit', 'CpuCfsQuota'):
         check(field, lambda: need(info[field] is True, 'Docker limit unavailable'), 'daemon')
     check('docker-cpus', lambda: need(info['NCPU'] >= 6, 'require six logical CPUs'), 'daemon')
