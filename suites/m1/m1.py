@@ -1,11 +1,13 @@
 """M1 synthetic-only supervisor and evidence replay. No inference mode."""
 import argparse
 from contextlib import ExitStack
+import hashlib
 import json
 import os
 import signal
 import subprocess
 import sys
+import tarfile
 import uuid
 from pathlib import Path
 
@@ -19,7 +21,7 @@ from dell_mock import IMAGE
 from fixtures import A_FIXED
 from native_cases import BY_ID
 from cleanup_m1 import watchdog
-from host_m1 import CASE_LIMIT, preflight
+from host_m1 import CASE_LIMIT, check_storage, preflight, private_directory
 from trace_m1 import DOCKER, capture, decode, docker, need, sha
 from worker_m1 import CHECKS, WORKER, check_run, execute, verify_final
 
@@ -106,7 +108,7 @@ def agent_review(root, probe):
                 review='REQUIRED: inspect every exec, child, exit and socket')
 
 
-def combined(root, probe):
+def combined(root, probe, supervisor='gnu'):
     """Reuse the pinned one-call driver. Intercept exactly its candidate launch."""
     original = gate_dell.docker
     # The historical driver creates read-only fixture directories for uid 10001.
@@ -136,7 +138,7 @@ def combined(root, probe):
         need(args[idx+1:idx+3] == ('run', '--standalone') and not (root / 'agent').exists(),
              'unexpected agent command')
         cmd = [*DOCKER, 'exec', '-i', *args[1:idx], 'python3', '-I', '-B', '-c', START, *args[idx:]]
-        info = capture(root, args[1], cmd, b'release', agent=True)
+        info = capture(root, args[1], cmd, b'release', agent=True, supervisor=supervisor)
         (root / 'agent').write_text(json.dumps(info))
         for key in ('stdout', 'stderr'):
             kw[key].write((root / key).read_text())
@@ -176,19 +178,25 @@ def replay(root):
 def run(base, case):
     prior = list(base.glob('m1-*'))
     need(all((folder / 'manifest').is_file() for folder in prior), 'partial prior bundle')
-    hard = preflight(base, completed=len(prior))
+    if case == 'controls':
+        need(not prior, 'controls require a fresh run')
+    else:
+        controls = [folder for folder in prior if (folder / 'case').read_text() == 'controls']
+        need(len(controls) == 1 and replay(controls[0])[0] == 'controls', 'isolated worker controls required first')
+    hard, supervisor = preflight(base, completed=len(prior))
     before = profile()
     root = base / ('m1-' + uuid.uuid4().hex)
     root.mkdir(mode=0o700)
     print(root, case, flush=True)
     (root / 'case').write_text(case)
-    (root / 'user-quota-bytes').write_text(str(hard))
+    (root / 'storage-bound-bytes').write_text(str(hard))
+    (root / 'deadline').write_text(supervisor)
     if case == 'controls':
-        verify_final(root, A_FIXED.encode())
+        verify_final(root, A_FIXED.encode(), supervisor)
         for kind in sorted(CHECKS.keys() - {'public', 'behavior'}):
-            execute(root / kind, kind, A_FIXED.encode(), root.name + '-' + kind)
+            execute(root / kind, kind, A_FIXED.encode(), root.name + '-' + kind, supervisor)
     else:
-        combined(root, case)
+        combined(root, case, supervisor)
     need(before == profile(), 'supervisor changed')
     record = dict(id=root.name, case=case, profile=before, image=IMAGE, scoring=False,
                   result=review(root, case), files=inventory(root))
@@ -196,9 +204,29 @@ def run(base, case):
     print(replay(root))
 
 
+def archive(run):
+    """Keep the original and any interrupted archive on the same bounded store."""
+    private_directory(run)
+    parent = run.parent
+    device = parent.stat().st_dev
+    required = 1 << 20
+    for entry in (run, *run.rglob('*')):
+        need(not entry.is_symlink() and entry.stat().st_dev == device
+             and (entry.is_dir() or entry.is_file()), 'unsafe archive input')
+        required += entry.stat().st_size + 4096
+    check_storage(parent, required + required // 100)
+    target = parent / (run.name + '.tar.gz')
+    digest = parent / (target.name + '.sha256')
+    with target.open('xb') as sink:
+        with tarfile.open(fileobj=sink, mode='w:gz') as tar:
+            tar.add(run, arcname='.')
+    with target.open('rb') as source, digest.open('x') as out:
+        out.write(hashlib.file_digest(source, 'sha256').hexdigest() + '  ' + target.name + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['preflight', 'mock', 'replay', 'matrix'])
+    parser.add_argument('mode', choices=['preflight', 'mock', 'replay', 'matrix', 'archive'])
     parser.add_argument('directory', type=Path)
     parser.add_argument('--case', choices=['controls', *BY_ID])
     args = parser.parse_args()
@@ -215,6 +243,9 @@ def main():
         for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             signal.signal(sig, interrupt)
         run(args.directory, args.case)
+    elif args.mode == 'archive':
+        need(args.case is None, 'archive takes no case')
+        archive(args.directory)
     elif args.mode == 'replay':
         print(replay(args.directory))
     else:

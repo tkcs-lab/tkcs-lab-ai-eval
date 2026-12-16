@@ -8,6 +8,8 @@ import selectors
 import subprocess as sp
 import time
 
+from deadline_m1 import deadline
+
 WORKER_TIMEOUT = 10
 AGENT_TIMEOUT = 120
 TRACE_LIMIT = 32 << 20
@@ -15,9 +17,13 @@ OUTPUT_LIMIT = 128 << 10
 DOCKER = ['sudo', '-n', 'docker']
 
 
+class Blocked(ValueError):
+    pass
+
+
 def need(condition, reason):
     if not condition:
-        raise ValueError(reason)
+        raise Blocked(reason)
 
 
 def sha(data):
@@ -25,7 +31,7 @@ def sha(data):
 
 
 def docker(*args):
-    return sp.check_output([*DOCKER, *args], timeout=20).decode().strip()
+    return sp.check_output([*DOCKER, *args], timeout=20, stderr=sp.PIPE).decode().strip()
 
 
 # Reviewed x86_64 subset. Agent uses %process,%network, worker traces all
@@ -168,12 +174,14 @@ def no_tracers():
          'strace still running or absence unverified')
 
 
-def trace_command(pid, agent, limit):
+def trace_command(pid, agent, limit, supervisor='gnu'):
+    need(type(pid) is int and pid > 1 and limit == (AGENT_TIMEOUT if agent else WORKER_TIMEOUT),
+         'invalid tracer arguments')
     subset = '%process,%network,io_uring_setup,io_uring_enter,io_uring_register,ptrace,setns,unshare'
-    # timeout must run INSIDE sudo. Killing a local sudo wrapper cannot bound a root tracer.
-    return ['sudo', '-n', 'timeout', '--signal=TERM', '--kill-after=2s', f'{limit}s',
-            'strace', '-f', '--decode-pids=pidns', '-s', '512', '-o', '/dev/stdout',
-            '-e', 'trace=' + (subset if agent else 'all'), '-p', str(pid)]
+    # The deadline must run INSIDE sudo. Killing a local sudo wrapper cannot bound a root tracer.
+    command = ['/usr/bin/strace', '-f', '--decode-pids=pidns', '-s', '512', '-o', '/dev/stdout',
+               '-e', 'trace=' + (subset if agent else 'all'), '-p', str(pid)]
+    return ['sudo', '-n', *deadline(supervisor, limit, command)]
 
 
 def finish(processes, name, directory, buffers):
@@ -201,7 +209,7 @@ def finish(processes, name, directory, buffers):
         raise ExceptionGroup('incomplete cleanup or evidence; reconcile planned resources', errors)
 
 
-def capture(directory, name, command, payload, agent=False):
+def capture(directory, name, command, payload, agent=False, supervisor='gnu'):
     """Trusted bootstrap reads one line before exec/filter. Never pass a tty."""
     limit = AGENT_TIMEOUT if agent else WORKER_TIMEOUT
     deadline = time.monotonic() + limit
@@ -241,7 +249,7 @@ def capture(directory, name, command, payload, agent=False):
             matches = [int(x.split()[0]) for x in rows if x.split()[1].startswith('python')]
             need(len(rows) == 1 + int(agent) and len(matches) == 1, 'unexpected initial tasks')
             pid = matches[0]
-            tracer = launch(trace_command(pid, agent, limit), ('trace', 'diagnostics'))
+            tracer = launch(trace_command(pid, agent, limit, supervisor), ('trace', 'diagnostics'))
             while b'\n' not in buffers['diagnostics']:
                 need(tracer.poll() is None, 'attach failed')
                 pump()
