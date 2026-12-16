@@ -1,11 +1,15 @@
 """Supervisor-only Linux strace transport and offline lifecycle decoder."""
+import errno
 import hashlib
 import os
+from pathlib import Path
 import re
 import selectors
 import subprocess as sp
 import time
 
+WORKER_TIMEOUT = 10
+AGENT_TIMEOUT = 120
 TRACE_LIMIT = 32 << 20
 OUTPUT_LIMIT = 128 << 10
 DOCKER = ['sudo', '-n', 'docker']
@@ -24,72 +28,189 @@ def docker(*args):
     return sp.check_output([*DOCKER, *args], timeout=20).decode().strip()
 
 
+# Reviewed x86_64 subset. Agent uses %process,%network, worker traces all
+# (including bootstrap and seccomp setup). New records require explicit review.
+SYSCALLS = set("""
+clone clone3 fork vfork execve execveat exit exit_group wait4 waitid kill tkill tgkill
+rt_sigqueueinfo rt_tgsigqueueinfo pidfd_send_signal socket socketpair bind connect
+sendfile sendto sendmsg sendmmsg recvfrom recvmsg recvmmsg shutdown listen accept
+accept4 getsockname getpeername setsockopt getsockopt
+read write close lseek stat lstat fstat newfstatat getdents64 readlink readlinkat
+getcwd brk mmap munmap mprotect mremap madvise futex clock_gettime getrandom
+getpid gettid getuid geteuid getgid getegid rt_sigaction rt_sigreturn rt_sigprocmask
+sigaltstack openat ioctl fcntl prctl seccomp
+""".split())
+ATTACH = re.compile(r"(?:/usr/bin/)?strace: Process ([1-9][0-9]*) attached")
+PID = re.compile(r"([1-9][0-9]*)(?: /\* ([1-9][0-9]*) in strace's PID NS \*/)?")
+TICKS = r"[0-9]+(?: /\* [0-9]+\.[0-9]+ s \*/)?"
+SIGCHLD = re.compile(
+    r"--- SIGCHLD \{si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=" + PID.pattern
+    + r", si_uid=[0-9]+, si_status=([0-9]+), si_utime=" + TICKS + ", si_stime=" + TICKS + r"\} ---")
+
+
+def attachments(data):
+    need(0 < len(data) <= OUTPUT_LIMIT and data.endswith(b'\n'), 'missing or truncated diagnostics')
+    ids = []
+    for line in data[:-1].decode('ascii').split('\n'):
+        match = ATTACH.fullmatch(line)
+        need(match, 'unexpected tracer diagnostic')
+        ids.append(int(match[1]))
+    need(len(ids) == len(set(ids)), 'duplicate attachment')
+    return ids
+
+
 def decode(raw, diagnostics, root, rc):
     need(0 < len(raw) <= TRACE_LIMIT and raw.endswith(b'\n'), 'missing/overflow trace')
-    attached = []
-    for line in diagnostics.decode().splitlines():
-        match = re.fullmatch(r'strace: Process (\d+) attached', line)
-        need(match, 'unexpected tracer diagnostic')
-        attached.append(int(match[1]))
-    need(attached and attached[0] == root, 'missing initial attach')
+    ids = attachments(diagnostics)
+    need(ids[0] == root, 'missing initial attach')
+    attached = set(ids)
     parents, exits, pending, events = {}, {}, {}, []
-    for line in raw.decode().splitlines():
-        pid, row = line.split(maxsplit=1)
-        pid = int(pid)
-        need(pid not in exits, 'event after exit')
+    terminating, local_ids, signals = {}, {}, []
+    threads, groups = set(), set()
+    for line in raw[:-1].decode('ascii').split('\n'):
+        record = re.fullmatch(r'([1-9][0-9]*)[ \t]+([^\r\n]+)', line)
+        need(record, 'malformed tracer line')
+        pid, row = int(record[1]), record[2]
+        need(pid not in exits and pid in attached, 'unknown task or event after exit')
+        end = re.fullmatch(r'\+\+\+ exited with ([0-9]+) \+\+\+', row)
+        if end:
+            status = int(end[1])
+            need(status <= 255 and pid not in pending, 'invalid or interrupted exit')
+            exits[pid] = status
+            continue
+        need(pid not in terminating, 'event after termination')
         if row.endswith(' <unfinished ...>'):
             need(pid not in pending, 'overlapping syscall')
             pending[pid] = row.removesuffix(' <unfinished ...>')
             continue
         if row.startswith('<... '):
             name, rest = row[5:].split(' resumed>', 1)
-            prefix = pending.pop(pid)
+            prefix = pending.pop(pid, '')
             need(prefix.startswith(name + '('), 'unmatched resume')
             row = prefix + rest
-        if row.startswith('--- SIG') and row.endswith(' ---'):
+        need(pid not in pending, 'missing resume')
+        sig = SIGCHLD.fullmatch(row)
+        if sig:
+            signals.append((int(sig[1]), sig[2], int(sig[3])))
             continue
-        end = re.fullmatch(r'\+\+\+ exited with (\d+) \+\+\+', row)
-        if end:
-            exits[pid] = int(end[1])
-            continue
-        call = re.fullmatch(r'(\w+)\((.*)\)\s+= (.+)', row)
+        call = re.fullmatch(r'([a-z0-9_]+)\((.*)\)[ \t]+= (.+)', row)
         need(call, 'unknown or incomplete trace record')
         name, args, result = call.groups()
-        need(name not in ('io_uring_setup', 'io_uring_enter', 'io_uring_register',
-                          'ptrace', 'unshare', 'setns') and 'CLONE_UNTRACED' not in args,
-             'unsupported observation boundary')
-        if name in ('clone', 'clone3', 'fork', 'vfork') and not result.startswith('-1 '):
-            # Container clone returns a namespace-local ID. Compare host IDs
-            # from strace's pidns annotation with the actual attachment set.
-            translated = re.fullmatch(r"\d+ /\* (\d+) in strace's PID NS \*/", result)
-            if translated:
-                result = translated[1]
+        need(name in SYSCALLS and 'CLONE_UNTRACED' not in args and '<unfinished ...>' not in args,
+             'unsupported syscall or observation boundary')
+        if name in ('exit', 'exit_group'):
+            need(result == '?' and re.fullmatch(r'-?[0-9]+', args), 'invalid termination')
+            terminating[pid] = int(args) & 255
+            if name == 'exit_group':
+                groups.add(pid)
+        elif result.startswith('-1 '):
+            error = re.fullmatch(r'-1 (E[A-Z0-9]+)(?: \([^\r\n]+\))?', result)
+            need(error and error[1] in errno.errorcode.values(), 'unknown error result')
+        elif name in ('clone', 'clone3', 'fork', 'vfork'):
+            translated = PID.fullmatch(result)
+            need(translated, 'ambiguous birth result')
+            result = translated[2] or translated[1]
             child = int(result)
-            need(child > 0 and child not in parents and child != root, 'ambiguous birth')
+            need(child not in parents and child != root, 'ambiguous birth')
             parents[child] = pid
+            local_ids[child] = int(translated[1])
+            if name in ('clone', 'clone3') and 'CLONE_THREAD' in args:
+                threads.add(child)
+        elif name in ('getpid', 'gettid') or (name == 'wait4' and result != '0'):
+            translated = PID.fullmatch(result)
+            need(translated, 'unknown PID result')
+            if name == 'wait4':
+                need(any(local == int(translated[1]) and (not translated[2] or child == int(translated[2]))
+                         for child, local in local_ids.items()), 'unknown waited child')
+            elif translated[2]:
+                host = int(translated[2])
+                need(host in attached and (name != 'gettid' or host == pid), 'inconsistent PID translation')
+        elif name in ('fcntl', 'prctl'):
+            need(re.fullmatch(r'(?:[0-9]+|0x[0-9a-f]+)(?: \([A-Za-z0-9_| ]+\))?', result),
+                 'unknown control result')
+        else:
+            need(re.fullmatch(r'[0-9]+|0x[0-9a-f]+', result), 'unknown syscall result')
         events.append((pid, name, args, result))
-    need(not pending and len(attached) == len(set(attached)) and
-         set(attached) == set(exits) == {root, *parents} and exits[root] == rc,
+    need(not pending and attached == set(exits) == {root, *parents} and exits[root] == rc,
          'missing birth, exit or status')
-    need(events and all(p in exits for p, *_ in events), 'unknown process')
+    for local, host, status in signals:
+        matches = [p for p in parents if local_ids[p] == local and (not host or p == int(host))]
+        need(len(matches) == 1 and exits[matches[0]] == status, 'unmatched child signal')
     for child in parents:
         seen = set()
         while child != root:
             need(child not in seen, 'invalid ancestry')
             seen.add(child)
             child = parents[child]
+    # A group exit may close sibling threads without individual exit calls.
+    for pid, status in exits.items():
+        leader = pid
+        while leader in threads:
+            leader = parents[leader]
+        need(terminating.get(pid) == status or (pid in threads and pid not in terminating
+             and leader in groups and status == exits[leader]), 'missing or inconsistent termination')
     return parents, exits, events
+
+
+def tracer_pid(pid):
+    status = Path(f'/proc/{pid}/status').read_text()
+    match = re.search(r'^TracerPid:[ \t]+([1-9][0-9]*)$', status, re.M)
+    need(match, 'kernel did not confirm attach')
+    tracer = int(match[1])
+    need(Path(f'/proc/{tracer}/comm').read_text() == 'strace\n', 'unexpected attached tracer')
+    return tracer
+
+
+def no_tracers():
+    # The target is dedicated. Never send a signal to an inferred host PID.
+    result = sp.run(['ps', '-C', 'strace', '-o', 'pid='], capture_output=True, timeout=5)
+    need(result.returncode == 1 and not result.stdout and not result.stderr,
+         'strace still running or absence unverified')
+
+
+def trace_command(pid, agent, limit):
+    subset = '%process,%network,io_uring_setup,io_uring_enter,io_uring_register,ptrace,setns,unshare'
+    # timeout must run INSIDE sudo. Killing a local sudo wrapper cannot bound a root tracer.
+    return ['sudo', '-n', 'timeout', '--signal=TERM', '--kill-after=2s', f'{limit}s',
+            'strace', '-f', '--decode-pids=pidns', '-s', '512', '-o', '/dev/stdout',
+            '-e', 'trace=' + (subset if agent else 'all'), '-p', str(pid)]
+
+
+def finish(processes, name, directory, buffers):
+    errors = []
+
+    def attempt(action, *args, **kwargs):
+        try:
+            action(*args, **kwargs)
+        except Exception as exc:
+            errors.append(exc)
+
+    if any(p.poll() is None for p in processes):
+        # End the workload first. The enclosing worker/driver still removes it.
+        attempt(docker, 'kill', name)
+    for proc in processes:
+        for stream in (proc.stdin, proc.stdout, proc.stderr):
+            attempt(stream.close)
+        if proc.poll() is None:
+            attempt(proc.terminate)
+        attempt(proc.wait, timeout=4)
+    attempt(no_tracers)
+    for key, data in buffers.items():
+        attempt((directory / key).write_bytes, data)
+    if errors:
+        raise ExceptionGroup('incomplete cleanup or evidence; reconcile planned resources', errors)
 
 
 def capture(directory, name, command, payload, agent=False):
     """Trusted bootstrap reads one line before exec/filter. Never pass a tty."""
-    limit = 120 if agent else 10
+    limit = AGENT_TIMEOUT if agent else WORKER_TIMEOUT
     deadline = time.monotonic() + limit
     processes = []
+    attached_pid = None
     buffers = {k: bytearray() for k in ('stdout', 'stderr', 'trace', 'diagnostics')}
     with selectors.DefaultSelector() as poll:
         def launch(argv, keys):
-            proc = sp.Popen(argv, stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE)
+            proc = sp.Popen(argv, stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE, bufsize=0)
             processes.append(proc)
             for stream, key in zip((proc.stdout, proc.stderr), keys):
                 poll.register(stream, selectors.EVENT_READ, key)
@@ -104,13 +225,14 @@ def capture(directory, name, command, payload, agent=False):
                     poll.unregister(key.fileobj)
                     continue
                 buf = buffers[key.data]
-                buf.extend(data)
-                need(len(buf) <= (TRACE_LIMIT if key.data == 'trace' else OUTPUT_LIMIT),
-                     'evidence overflow')
+                size = TRACE_LIMIT if key.data == 'trace' else OUTPUT_LIMIT
+                available = size - len(buf)
+                buf.extend(data[:available])
+                need(len(data) <= available, 'evidence overflow')
 
         try:
             job = launch(command, ('stdout', 'stderr'))
-            while not buffers['stdout']:
+            while b'\n' not in buffers['stdout']:
                 need(job.poll() is None, 'bootstrap failed')
                 pump()
             need(buffers['stdout'] == b'M1_READY\n', 'unexpected bootstrap')
@@ -119,17 +241,26 @@ def capture(directory, name, command, payload, agent=False):
             matches = [int(x.split()[0]) for x in rows if x.split()[1].startswith('python')]
             need(len(rows) == 1 + int(agent) and len(matches) == 1, 'unexpected initial tasks')
             pid = matches[0]
-            subset = '%process,%network,io_uring_setup,io_uring_enter,io_uring_register,ptrace,setns,unshare'
-            tracer = launch(['sudo', '-n', 'strace', '-f', '--decode-pids=pidns', '-s', '512', '-o', '/dev/stdout',
-                             '-e', 'trace=' + (subset if agent else 'all'), '-p', str(pid)],
-                            ('trace', 'diagnostics'))
+            tracer = launch(trace_command(pid, agent, limit), ('trace', 'diagnostics'))
             while b'\n' not in buffers['diagnostics']:
                 need(tracer.poll() is None, 'attach failed')
                 pump()
-            need(buffers['diagnostics'] == f'strace: Process {pid} attached\n'.encode(),
+            need(attachments(buffers['diagnostics']) == [pid] and tracer.poll() is None,
                  'attach not confirmed')
+            attached_pid = tracer_pid(pid)
+            (directory / 'tracer-pid').write_text(str(attached_pid))
             need(len(payload) < 32768, 'oversize input')
-            job.stdin.write(payload + b'\n')
+            # A stalled reader must never defeat the wall deadline.
+            os.set_blocking(job.stdin.fileno(), False)
+            remaining = payload + b'\n'
+            with selectors.DefaultSelector() as writable:
+                writable.register(job.stdin, selectors.EVENT_WRITE)
+                while remaining:
+                    need(writable.select(max(0, deadline - time.monotonic()))
+                         and time.monotonic() < deadline and tracer.poll() is None, 'bootstrap timeout')
+                    sent = job.stdin.write(remaining)
+                    need(sent, 'incomplete bootstrap input')
+                    remaining = remaining[sent:]
             job.stdin.close()
             while poll.get_map():
                 pump()
@@ -138,12 +269,8 @@ def capture(directory, name, command, payload, agent=False):
             decode(buffers['trace'], buffers['diagnostics'], pid, rc)
             return dict(pid=pid, rc=rc, tracer=0)
         finally:
-            for proc in processes:
-                if proc.poll() is None:
-                    proc.kill()
-            for proc in processes:
-                proc.wait(timeout=3)
-                for stream in (proc.stdin, proc.stdout, proc.stderr):
-                    stream.close()
-            for key, data in buffers.items():
-                (directory / key).write_bytes(data)
+            try:
+                finish(processes, name, directory, buffers)
+            finally:
+                if attached_pid is not None:
+                    need(not Path(f'/proc/{attached_pid}').exists(), 'attached tracer PID remains')
