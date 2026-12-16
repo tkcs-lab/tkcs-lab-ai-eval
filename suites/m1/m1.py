@@ -1,5 +1,6 @@
 """M1 synthetic-only supervisor and evidence replay. No inference mode."""
 import argparse
+from contextlib import ExitStack
 import json
 import os
 import signal
@@ -17,6 +18,8 @@ import replay_gate_r1
 from dell_mock import IMAGE
 from fixtures import A_FIXED
 from native_cases import BY_ID
+from cleanup_m1 import watchdog
+from host_m1 import CASE_LIMIT, preflight
 from trace_m1 import DOCKER, capture, decode, docker, need, sha
 from worker_m1 import CHECKS, WORKER, check_run, execute, verify_final
 
@@ -43,13 +46,23 @@ def inventory(root):
         need(not p.is_symlink() and (p.is_dir() or p.is_file()), 'unsafe evidence')
         if p.is_file() and p != root / 'manifest':
             total += p.stat().st_size
-            need(total <= 128 << 20, 'case evidence overflow')
+            need(total <= CASE_LIMIT, 'case evidence overflow')
             files[str(p.relative_to(root))] = sha(p.read_bytes())
     return files
 
 
+LOG_FLAGS = ['--log-driver=json-file', '--log-opt', 'max-size=16m', '--log-opt', 'max-file=1']
+
+
+def check_logging(log):
+    need(log['Type'] == 'json-file' and log['Config']['max-size'] == '16m'
+         and log['Config']['max-file'] == '1', 'unverified Docker log limits')
+
+
 def agent_review(root, probe):
     gate = root / 'combined'
+    for role in ('agent', 'relay'):
+        check_logging(json.loads((gate / (role + '-inspect.json')).read_bytes())['HostConfig']['LogConfig'])
     result = replay_gate_r1.replay(gate)
     status = json.loads((gate / 'status.json').read_bytes())
     info = json.loads((root / 'agent').read_bytes())
@@ -105,13 +118,18 @@ def combined(root, probe):
     argv = sys.argv
 
     def adapter(*args, **kw):
+        if args[:2] == ('network', 'create'):
+            network = args[-1]
+            cleanup.enter_context(watchdog([network + '-agent', network + '-relay'], network))
         if args[0] == 'run':
-            extra = ['--log-opt', 'max-size=16m', '--log-opt', 'max-file=1']
+            extra = LOG_FLAGS.copy()
             if args[3].endswith('-agent'):
                 relay = args[3].removesuffix('-agent') + '-relay'
                 ip = docker('inspect', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', relay)
                 extra += ['--add-host', 'eval-gateway:' + ip]
-            return original('run', *extra, *args[1:], **kw)
+            result = original('run', *extra, *args[1:], **kw)
+            check_logging(json.loads(docker('inspect', '-f', '{{json .HostConfig.LogConfig}}', args[3])))
+            return result
         if args[0] != 'exec' or 'run' not in args:
             return original(*args, **kw)
         idx = args.index('opencode')
@@ -127,17 +145,13 @@ def combined(root, probe):
     sys.argv = ['gate_dell.py', '--probe', probe, '--out', str(root / 'combined')]
     gate_dell.docker = adapter
     try:
-        need(gate_dell.main() == 0, 'combined diagnostic blocked')
+        with ExitStack() as cleanup:
+            need(gate_dell.main() == 0, 'combined diagnostic blocked')
     finally:
         sys.argv = argv
         gate_dell.docker = original
         os.umask(previous_mask)
         tempfile.tempdir = previous_temp
-    plan = json.loads((root / 'combined/planned-resources.json').read_bytes())
-    for name in plan['containers']:
-        need(not docker('ps', '-aq', '--filter', 'name=^/' + name + '$'), 'container remains')
-    need(plan['network'] not in docker('network', 'ls', '--format', '{{.Name}}').splitlines(),
-         'network remains')
 
 
 def review(root, case):
@@ -160,14 +174,15 @@ def replay(root):
 
 
 def run(base, case):
-    need(base.is_absolute() and ',' not in str(base) and base.is_dir() and not base.resolve().is_relative_to(ROOT)
-         and base.stat().st_mode & 0o077 == 0, 'use private external directory')
-    need(docker('image', 'inspect', '--format', '{{.Id}}', IMAGE) == IMAGE, 'image missing')
+    prior = list(base.glob('m1-*'))
+    need(all((folder / 'manifest').is_file() for folder in prior), 'partial prior bundle')
+    hard = preflight(base, completed=len(prior))
     before = profile()
     root = base / ('m1-' + uuid.uuid4().hex)
     root.mkdir(mode=0o700)
     print(root, case, flush=True)
     (root / 'case').write_text(case)
+    (root / 'user-quota-bytes').write_text(str(hard))
     if case == 'controls':
         verify_final(root, A_FIXED.encode())
         for kind in sorted(CHECKS.keys() - {'public', 'behavior'}):
@@ -183,15 +198,22 @@ def run(base, case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['mock', 'replay', 'matrix'])
+    parser.add_argument('mode', choices=['preflight', 'mock', 'replay', 'matrix'])
     parser.add_argument('directory', type=Path)
     parser.add_argument('--case', choices=['controls', *BY_ID])
     args = parser.parse_args()
-    if args.mode == 'mock':
+    if args.mode == 'preflight':
+        need(args.case is None, 'preflight takes no case')
+        try:
+            preflight(args.directory)
+        except (ValueError, KeyError, TypeError, IndexError, OSError, subprocess.SubprocessError) as exc:
+            sys.exit(f'PREFLIGHT BLOCKED: {exc}')
+    elif args.mode == 'mock':
         need(args.case and __debug__, 'explicit mock case required')
         def interrupt(*_):
             raise KeyboardInterrupt
-        signal.signal(signal.SIGTERM, interrupt)
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            signal.signal(sig, interrupt)
         run(args.directory, args.case)
     elif args.mode == 'replay':
         print(replay(args.directory))

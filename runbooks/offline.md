@@ -1,6 +1,6 @@
 # Offline validation
 
-From root run `bash scripts/test-offline.sh`. Expected 27 core, 28 native, 33 combined and 18 M1 tests. Loopback mock transport only. Corrected replay `suites/conformance/combined/replay_gate_r1.py` accepts the pinned version string with optional `opencode` and `v` prefixes; original script preserved. To replay a privately extracted known case, invoke that script with the case directory from a private path. Do not commit generated outputs.
+From root run `bash scripts/test-offline.sh`. Expected 27 core, 28 native, 33 combined, 18 M1 and 18 M1.1 tests. Loopback mock transport only. Corrected replay `suites/conformance/combined/replay_gate_r1.py` accepts the pinned version string with optional `opencode` and `v` prefixes; original script preserved. To replay a privately extracted known case, invoke that script with the case directory from a private path. Do not commit generated outputs.
 
 The exact r7 and older model tools are private canonical originals: use the private archive runbook. Redacted public legacy text is for review only. Target-host Docker runs require separate operator-approved mock instructions.
 
@@ -27,7 +27,10 @@ Check the staged diff and untracked paths separately. The public check reads tra
 
 Open one PR against main with a TLD Summary, verification counts, limitations and sensitive file changes. Check the body with `tld plan summary-check --kind pr --changed PATHS BODY`, using one changed path per line. Wait for green checks and independent review. A human merges. The default is a merge commit. Harness versions follow ROADMAP.md independently of TLD versions. No release workflow is configured. Packaging v7.14 requires separate approval after Step 3.
 
-The same CI entry point runs `(cd suites/m1 && python3 -B test_m1.py)`.
+CI runs both checks on CPython 3.12 and 3.14. The same offline script
+runs test_m1.py and test_compat.py in suites/m1. The frozen LC HTTP 403
+test may emit a ResourceWarning on 3.14. Preserve any warning in the
+validation record. Do not suppress it or edit the imported test.
 M1 uses fabricated receipts and the frozen response gate. It needs no Docker
 daemon, tracing privileges or inference. See the [Dell procedure](m1.md)
 for separately authorized target controls. Never invoke bootstrap.py on the host.

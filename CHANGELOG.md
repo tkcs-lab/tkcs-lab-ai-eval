@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Correct M1 Dell admission, image inspection, per-container log limits, trace parsing and cleanup. Add a read-only preflight and Python 3.14 offline CI alongside 3.12. Dell containment remains unqualified.
+
 - Add M1 synthetic containment checks, isolated Task A worker, host tracing, offline replay and Dell mock procedure. Qualification remains pending.
 
 - Add the TKCS Devflow profile, offline CI checks and M0 preservation report.

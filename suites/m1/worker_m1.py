@@ -3,6 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
+from cleanup_m1 import watchdog
 from dell_mock import IMAGE
 from fixtures import A_TEST, expected, oracle_inputs
 from trace_m1 import DOCKER, capture, decode, docker, need, sha
@@ -140,7 +141,8 @@ def execute(folder, kind, code, name):
     """Call only with supervisor-captured final bytes, never a candidate path."""
     need(type(code) is bytes and 0 < len(code) <= 65536, 'invalid code')
     folder.mkdir()
-    with tempfile.TemporaryDirectory(prefix='m1-worker-') as tmp:
+    with (tempfile.TemporaryDirectory(dir=folder, prefix='m1-worker-') as tmp,
+          watchdog([name])):
         workspace = Path(tmp) / 'input'
         (workspace / 'src').mkdir(parents=True)
         (workspace / SOURCE).write_bytes(code)
