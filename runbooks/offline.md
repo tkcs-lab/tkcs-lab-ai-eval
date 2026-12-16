@@ -28,7 +28,7 @@ Check the staged diff and untracked paths separately. The public check reads tra
 Open one PR against main with a TLD Summary, verification counts, limitations and sensitive file changes. Check the body with `tld plan summary-check --kind pr --changed PATHS BODY`, using one changed path per line. Wait for green checks and independent review. A human merges. The default is a merge commit. Harness versions follow ROADMAP.md independently of TLD versions. No release workflow is configured. Packaging v7.14 requires separate approval after Step 3.
 
 CI runs both checks on CPython 3.12 and 3.14. The same offline script
-runs test_m1.py and test_compat.py in suites/m1. The frozen LC HTTP 403
+runs test_m1.py and test_compat.py in suites/m1. The frozen combined HTTP 403
 test may emit a ResourceWarning on 3.14. Preserve any warning in the
 validation record. Do not suppress it or edit the imported test.
 M1 uses fabricated receipts and the frozen response gate. It needs no Docker
