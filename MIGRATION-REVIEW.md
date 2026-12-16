@@ -1,3 +1,5 @@
+> Historical staging record. The public import has landed. See [M0](reports/m0.md) for current validation and open decisions.
+
 # Disclosure and migration review — not approved for publication
 
 - Scope: all available earlier tool source families and harness release revisions, plus current LC implementation; no archive blobs or raw host traces are included in this tree. Historical full reports/runbooks/reviews retained privately; public summaries and governing contracts provided.

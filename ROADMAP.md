@@ -8,7 +8,7 @@ Status labels refer to evidence, not release approval.
 | LC Step 1 / Step 2A–C | Complete offline + six reference mock integrations |
 | Step 2D native permission matrix | Complete diagnostics; five gaps and one incomplete trace retained |
 | Step 2E combined matrix | Complete 31 objectives; not security qualification |
-| M0 public/private migration | Staged; disclosure/license review and bootstrap PR pending |
+| M0 repository engineering bootstrap | Import landed. [Validation](reports/m0.md) awaits independent review and maintainer decisions before M1 |
 | M1 remaining Step 2E containment | Blocker; implement below, offline and target mock validation |
 | Step 2F context/compaction | Locked until M1 review; exact/bounded template-inclusive accounting, reference trajectories and compaction trigger/retention |
 | Step 3 guarded live implementation | Locked; implement and validate safeguards; actual inference requires separate operator approval |
