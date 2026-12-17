@@ -88,10 +88,71 @@ class LoopTests(unittest.TestCase):
     def test_extent_continuity(self):
         loop.check_extents(EXTENTS)
         for data in ('', EXTENTS.replace('101..', '102..'), EXTENTS.replace('101:', '102:'),
-                     EXTENTS.replace('last,eof', 'last,unwritten,eof'),
+                     EXTENTS.replace('last,eof', 'last,unwritten,shared,eof'),
                      EXTENTS.replace('last,eof', 'last,shared,eof')):
             with self.assertRaises(ValueError):
                 loop.check_extents(data)
+
+    def test_dell_unwritten_extents(self):
+        rows = ['Filesystem type is: ef53',
+                f'File size of {loop.BACKING} is 17179869184 (4194304 blocks of 4096 bytes)',
+                ' ext: logical_offset: physical_offset: length: expected: flags:',
+                '  0: 0..1059: 2035712..2036771: 1060:',
+                '  1: 1060..9250: 2036772..2044962: 8191: unwritten',
+                '  2: 9251..61439: 2044963..2097151: 52189:']
+        # Synthetic middle rows with ten physical discontinuities.
+        logical, physical = 61440, 2097152
+        for index in range(3, 29):
+            length = (3973120 - logical) // (29 - index)
+            gap = 28672 if index < 12 else 24576 if index == 12 else 0
+            expected = f' {physical}:' if gap else ''
+            physical += gap
+            rows.append(f'{index}: {logical}..{logical + length - 1}: '
+                        f'{physical}..{physical + length - 1}: {length}:{expected}')
+            logical += length
+            physical += length
+        rows.extend(['29: 3973120..4194287: 6324224..6545391: 221168: 6291456:',
+                     '30: 4194288..4194303: 6545392..6545407: 16: last,unwritten,eof',
+                     f'{loop.BACKING}: 12 extents found'])
+        loop.check_extents('\n'.join(rows))
+
+    def test_extent_flags(self):
+        loop.check_extents(EXTENTS.replace('last,eof', 'last,unwritten,eof'))
+        for flags in ('', 'last', 'eof', 'unwritten', 'last,,eof', 'eof,last',
+                      'last,unwritten,unwritten,eof', 'last,unwritten,eof,',
+                      'last,delalloc,eof', 'last,unknown_loc,eof', 'last,encoded,eof'):
+            with self.subTest(flags=flags), self.assertRaises(ValueError):
+                loop.check_extents(EXTENTS.replace('last,eof', flags))
+        for flags in ('last', 'eof', 'last,eof', 'shared', 'delalloc', 'unknown',
+                      'unknown_loc', 'unwritten,shared', 'unwritten,', 'inline'):
+            with self.subTest(flags=flags), self.assertRaises(ValueError):
+                loop.check_extents(EXTENTS.replace('101:', '101: ' + flags))
+
+    def test_invalid_extent_records(self):
+        for old, new in (('0.. 100', '1.. 100'), ('101..', '100..'),
+                         ('  1:', '  2:'), ('  1:', '  0:'),
+                         ('500.. 600', '0.. 100'), ('500.. 600', '-1.. 99'),
+                         ('500.. 600', '???.. ???'), ('500.. 600', '500.. 599'),
+                         ('500.. 600', f'{2**48}.. {2**48 + 100}'),
+                         ('601:', '602:'), ('101:', '0:')):
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                loop.check_extents(EXTENTS.replace(old, new))
+        for end in (4194302, 4194304):
+            with self.subTest(end=end), self.assertRaises(ValueError):
+                loop.check_extents(f'0: 0..{end}: 1..{end + 1}: {end + 1}: last,eof')
+        with self.assertRaises(ValueError):
+            loop.check_extents(EXTENTS + '2: 4194304..4194304: 1..1: 1: last,eof')
+
+    def test_nonadjacent_physical_overlap(self):
+        prefix = ('0: 0..99: 5000000..5000099: 100: unwritten\n'
+                  '1: 100..4194203: 1..4194104: 4194104: 5000100:\n')
+        for start in (5000100, 5000099, 5000000):
+            data = prefix + f'2: 4194204..4194303: {start}..{start + 99}: 100: 4194105: last,eof'
+            if start == 5000100:
+                loop.check_extents(data)
+            else:
+                with self.subTest(start=start), self.assertRaises(ValueError):
+                    loop.check_extents(data)
 
     def test_thin_or_unidentified_root(self):
         with (patch.object(Path, 'resolve', return_value=Path('/sys/devices/virtual/block/dm-0')),

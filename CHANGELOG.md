@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Accept allocated unwritten ext4 blocks in M1 loop admission. Check physical ranges, lengths and final markers for every mapping. See [M1.4](reports/m1-4.md).
+
 - Arm M1 cleanup in the authenticated terminal before detaching. Verify ownership and full Docker IDs, require cleanup receipts and probe the helper during preflight. Dell validation remains pending.
 
 - Accept Docker’s default-profile AppArmor entry in the M1.2 preflight. Block conflicting security records and keep the built-in seccomp and cgroup namespace checks exact.
