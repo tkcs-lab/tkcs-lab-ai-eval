@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document Local-B-1 reproduction levels, exact external artifact prerequisites, actual operator adaptations and verified cleanup. Clarify the resource-driven Q4 decision and practical coding acceptance criteria; no runner or grading changes.
+
 - Switch active evaluation to local-B-1 and disposable Task B sessions. Retire M1 qualification and its CI gates. See [owner procedure](runbooks/local.md).
 
 - Isolate combined OpenCode preparation, verify both agent processes and link a separately approved M1.8 qualification to one fresh pilot. See [M1.9 limits](reports/m1-9.md).
