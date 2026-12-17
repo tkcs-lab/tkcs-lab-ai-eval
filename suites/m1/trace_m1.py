@@ -177,7 +177,15 @@ def validate_identity(before, after, identifier, pid):
          'traced PID or container identity changed')
 
 
-def target(identifier, agent):
+def target(identifier, agent, directory=None, stage=None, command=None):
+    if agent:
+        import agent_m1
+        tasks = agent_m1.observe(directory, stage, identifier, command)
+        pid = tasks['bootstrap']['pid']
+        identity = process_identity(pid, identifier)
+        need(all(tasks['bootstrap'][k] == v for k, v in identity.items()), 'bootstrap identity changed')
+        validate_identity(identity, identity, identifier, pid)
+        return identity
     rows = docker('top', identifier, '-eo', 'pid,comm').splitlines()[1:]
     matches = [int(x.split()[0]) for x in rows if x.split()[1].startswith('python')]
     need(len(rows) == 1 + int(agent) and len(matches) == 1, 'unexpected initial tasks')
@@ -292,7 +300,7 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu', di
                 evidence['runtime'] = json.loads(marker[9:])
                 validate_runtime(evidence['runtime'], diagnostic is not None)
             marker.clear()
-            before = target(name, agent)
+            before = target(name, agent, directory, 'before', command)
             pid = before['pid']
             # Keep a pidfd open over attachment and release. A dead original
             # process remains detectable even if its numeric PID is reused.
@@ -307,9 +315,12 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu', di
             need(attachments(buffers['diagnostics']) == [pid] and tracer.poll() is None,
                  'attach not confirmed')
             attached_pid = tracer_pid(pid)
-            after = target(name, agent)
+            after = target(name, agent, directory, 'after', command)
             evidence.update(pid=pid, before_attach=before, after_attach=after, tracer_pid=attached_pid)
             verify_attachment(evidence, name)
+            if agent:
+                import agent_m1
+                agent_m1.review(directory, name, evidence)
             need(tracer_pid(pid) == attached_pid and not any(k.fd == pidfd for k, _ in poll.select(0)),
                  'lost attachment')
             poll.unregister(pidfd)
@@ -357,6 +368,13 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu', di
                 need(evidence['tracer'] == 0, 'tracer failure')
                 decode(buffers['trace'], buffers['diagnostics'], pid, evidence['rc'])
             return evidence
+        except BaseException as exc:
+            if agent and not (directory / 'attachment').exists():
+                import agent_m1
+                reason = str(exc)[:256] if isinstance(exc, Blocked) else type(exc).__name__
+                agent_m1.private(directory, 'admission-error', reason)
+                raise Blocked(reason) from exc
+            raise
         finally:
             try:
                 if pidfd is not None:

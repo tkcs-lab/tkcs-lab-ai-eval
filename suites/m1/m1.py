@@ -16,6 +16,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 COMBINED = HERE.parent / 'conformance/combined'
 sys.path.insert(0, str(COMBINED))
+import agent_m1
+import lineage_m1
 import gate_dell
 import replay_gate_r1
 from dell_mock import IMAGE
@@ -82,6 +84,7 @@ def agent_review(root, probe):
     info = json.loads((root / 'agent').read_bytes())
     agent = json.loads((gate / 'agent-inspect.json').read_bytes())
     verify_attachment(info, agent['Id'])
+    agent_m1.review(root, agent['Id'], info)
     need(status['probe_id'] == probe and info['tracer'] == 0
          and info['rc'] == json.loads((gate / 'cli-exit.json').read_bytes())['returncode']
          and (gate / 'events.jsonl').read_bytes() == (root / 'stdout').read_bytes()
@@ -142,7 +145,23 @@ def combined(root, probe, supervisor='gnu'):
     previous_mask = os.umask(0o022)
     argv = sys.argv
 
+    def prepare(stage, args, **kw):
+        identifier = guard.identifier(network + '-agent')
+        suffix = ('--version',) if stage == 'version' else ('debug', 'config')
+        prefix = ('exec', network + '-agent', 'env', '-i', *gate_dell.ENV)
+        need(args == (*prefix, 'opencode', *suffix), 'unexpected preparation')
+        if stage == 'version':
+            agent_m1.observe(root, 'baseline', identifier)
+        result = invoke('exec', identifier, *prefix[2:], 'python3', '-I', '-B', '-c',
+                        agent_m1.PREP, 'opencode', *suffix, check=False, **kw)
+        agent_m1.private(root, 'exit-' + stage, result.returncode)
+        agent_m1.observe(root, stage, identifier)
+        need(result.returncode == 0, f'{stage} preparation failed ({result.returncode})')
+        return result
+
     def standalone(*args):
+        if args[0] == 'exec' and 'opencode' in args:
+            return prepare('version', args, capture_output=True, text=True, timeout=20).stdout.strip()
         if args[0] in ('inspect', 'exec', 'top', 'diff'):
             raw = docker(args[0], guard.identifier(args[1]), *args[2:])
             if args[0] == 'inspect':
@@ -178,12 +197,16 @@ def combined(root, probe, supervisor='gnu'):
             return subprocess.CompletedProcess(args, 0)
         need(args[0] in ('logs', 'exec'), 'unexpected driver operation')
         identifier = guard.identifier(args[1])
+        if args[0] == 'exec' and 'opencode' in args and 'run' not in args:
+            return prepare('config', args, **kw)
         if args[0] != 'exec' or 'run' not in args:
             return invoke(args[0], identifier, *args[2:], **kw)
         idx = args.index('opencode')
-        need(args[idx+1:idx+3] == ('run', '--standalone') and not (root / 'agent').exists(),
+        need(args[:idx] == ('exec', network + '-agent', 'env', '-i', *gate_dell.ENV)
+             and args[idx+1:idx+3] == ('run', '--standalone') and not (root / 'agent').exists(),
              'unexpected agent command')
-        cmd = [*DOCKER, 'exec', '-i', identifier, *args[2:idx], 'python3', '-I', '-B', '-c', START, *args[idx:]]
+        cmd = [*DOCKER, 'exec', '-i', identifier, *args[2:idx], 'python3', '-I', '-B', '-c',
+               START + '# ' + secrets.token_hex(16), *args[idx:]]
         info = capture(root, identifier, cmd, b'release', agent=True, supervisor=supervisor)
         (root / 'agent').write_text(json.dumps(info))
         for key in ('stdout', 'stderr'):
@@ -231,13 +254,18 @@ def replay(root):
     return manifest['case'], result
 
 
-def prerequisites(base, case):
+def prerequisites(base, case, link=None):
+    need(link is not None or not (base / 'lineage').exists(), 'use continuation audit')
     prior = list(base.glob('m1-*'))
     need(all((folder / 'manifest').is_file() for folder in prior), 'partial prior bundle')
+    if link is not None:
+        need(case == 'read_allowed' and not prior, 'single fresh continuation only')
     required = list(PHASES)
     if case in PHASES:
         required = required[:required.index(case)]
     cases = [(p / 'case').read_text() for p in prior]
+    if link is not None:
+        cases.extend(link['accepted'])
     need(len(cases) == len(set(cases)) and case not in cases
          and set(cases).intersection(PHASES) == set(required)
          and (case not in PHASES or len(cases) == len(required)),
@@ -255,13 +283,29 @@ def residual(base):
     residual_workspaces(base)
 
 
-def run(base, case):
-    prior = prerequisites(base, case)
-    hard, supervisor = preflight(base, completed=len(prior))
+def run(base, case, lineage=None):
     before = profile()
+    link = None
+    if lineage:
+        history, source, approval = lineage
+        link = lineage_m1.qualification(history, source, before, PHASES, inventory)
+        lineage_m1.verify(link, approval)
+        private_directory(base.parent)
+        need(base.name == 'continuation-' + approval and base == base.resolve()
+             and not base.is_relative_to(history)
+             and not base.is_relative_to(source), 'unsafe continuation destination')
+        base.mkdir(mode=0o700)
+        agent_m1.private(base, 'lineage', link)
+        (base / 'revision').write_bytes(subprocess.check_output(
+            ['git', '-C', ROOT, 'rev-parse', '--verify', 'HEAD'], timeout=10))
+    prior = prerequisites(base, case, link)
+    hard, supervisor = preflight(base, completed=len(prior))
+    need(before == profile(), 'source changed during admission')
     root = base / ('m1-' + uuid.uuid4().hex)
     root.mkdir(mode=0o700)
     print(root, case, flush=True)
+    if link:
+        agent_m1.private(root, 'lineage', link)
     (root / 'case').write_text(case)
     (root / 'storage-bound-bytes').write_text(str(hard))
     (root / 'deadline').write_text(supervisor)
@@ -281,6 +325,10 @@ def run(base, case):
         residual_workspaces(base)
     else:
         residual(base)
+    if link:
+        need(lineage_m1.qualification(history, source, profile(), PHASES, inventory) == link
+             == json.loads((root / 'lineage').read_bytes()) == json.loads((base / 'lineage').read_bytes()),
+             'lineage changed')
     need(before == profile(), 'supervisor changed')
     record = dict(id=root.name, case=case, profile=before, images=IMAGES, scoring=False,
                   result=review(root, case), files=inventory(root))
@@ -310,10 +358,33 @@ def archive(run):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['residual', 'preflight', 'mock', 'replay', 'matrix', 'archive'])
+    parser.add_argument('mode', choices=['residual', 'preflight', 'mock', 'replay', 'matrix', 'archive', 'link', 'continue', 'audit-link'])
     parser.add_argument('directory', type=Path)
     parser.add_argument('--case', choices=[*PHASES, *BY_ID])
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--history', type=Path)
+    parser.add_argument('--approval')
     args = parser.parse_args()
+    if args.mode in ('link', 'continue', 'audit-link'):
+        need(__debug__ and args.source and not args.case, 'require pinned source and no case')
+        if args.mode == 'link':
+            need(not args.history and not args.approval, 'unexpected link options')
+            link = lineage_m1.qualification(args.directory, args.source, profile(), PHASES, inventory)
+            print(json.dumps(link, sort_keys=True), lineage_m1.digest(link), sep='\n')
+            return
+        need(args.history and args.approval, 'require historical evidence and independent digest')
+        if args.mode == 'audit-link':
+            link = lineage_m1.qualification(args.history, args.source, profile(), PHASES, inventory)
+            lineage_m1.verify(link, args.approval)
+            bundle, = args.directory.glob('m1-*')
+            need(args.directory.name == 'continuation-' + args.approval and not bundle.is_symlink()
+                 and json.loads((args.directory / 'lineage').read_bytes())
+                 == link == json.loads((bundle / 'lineage').read_bytes())
+                 and replay(bundle)[0] == 'read_allowed', 'incorrect continuation')
+            print('Historical worker phases replayed. One new pilot replayed. Matrix incomplete.')
+            return
+    else:
+        need(not (args.history or args.source or args.approval), 'unexpected lineage options')
     if args.mode == 'residual':
         need(args.case is None, 'residual takes no case')
         private_directory(args.directory)
@@ -324,13 +395,16 @@ def main():
             preflight(args.directory)
         except (ValueError, KeyError, TypeError, IndexError, OSError, subprocess.SubprocessError) as exc:
             sys.exit(f'PREFLIGHT BLOCKED: {exc}')
-    elif args.mode == 'mock':
-        need(args.case and __debug__, 'explicit mock case required')
+    elif args.mode in ('mock', 'continue'):
+        need((args.case or args.mode == 'continue') and __debug__, 'explicit mock case required')
         def interrupt(*_):
             raise KeyboardInterrupt
         for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             signal.signal(sig, interrupt)
-        run(args.directory, args.case)
+        if args.mode == 'continue':
+            run(args.directory, 'read_allowed', (args.history, args.source, args.approval))
+        else:
+            run(args.directory, args.case)
     elif args.mode == 'archive':
         need(args.case is None, 'archive takes no case')
         archive(args.directory)

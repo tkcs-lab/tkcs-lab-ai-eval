@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Isolate combined OpenCode preparation, verify both agent processes and link a separately approved M1.8 qualification to one fresh pilot. See [M1.9 limits](reports/m1-9.md).
+
 - Accept canonical per-CPU Docker thermal masks in admission and replay. Retain all mandatory masks and the exact read-only set. See [M1.8 validation](reports/m1-8.md).
 
 - Preserve bounded private worker inspection output before admission and report failed runtime requirements. Keep replay and cleanup independent of raw diagnostics. See [M1.7 validation](reports/m1-7.md).
