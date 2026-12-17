@@ -8,3 +8,4 @@ cd "$(dirname "$0")/.."
 (cd suites/m1 && python3 -B test_compat.py)
 (cd suites/m1 && python3 -B test_portability.py)
 (cd suites/m1 && python3 -B test_cleanup.py)
+(cd suites/m1 && python3 -B test_worker.py)

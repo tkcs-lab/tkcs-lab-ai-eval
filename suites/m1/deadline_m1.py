@@ -73,7 +73,7 @@ def family(version):
     raise ValueError('unreviewed timeout implementation')
 
 
-def deadline(kind, limit, command, binary='timeout'):
+def deadline(kind, limit, command, binary='/usr/bin/timeout'):
     if kind == 'gnu':
         return [binary, *FLAGS, f'{limit}s', *command]
     if kind != 'isolated':

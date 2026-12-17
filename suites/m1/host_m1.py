@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from cleanup_m1 import probe
+from cleanup_m1 import probe, require_idle_docker, WORKER_IMAGE
 from dell_mock import IMAGE
 from deadline_m1 import PYTHON, family
 import loop_m1 as loop
@@ -38,13 +38,19 @@ def version_policy(version, debug, tracer):
     tracer_policy(tracer)
 
 
-def inspect_image(raw):
+def inspect_image(raw, expected=IMAGE):
     image, = json.loads(raw)
-    need(image['Id'] == IMAGE and image['Architecture'] == 'amd64'
+    need(image['Id'] == expected and image['Architecture'] == 'amd64'
          and image['Os'] == 'linux', 'unexpected image or platform')
     config = image['Config']
     need(isinstance(config, dict) and config.get('Volumes') in (None, {}),
          'unexpected image volumes or invalid Config')
+    if expected == WORKER_IMAGE:
+        need(expected != IMAGE and config['User'] == '10001:10001'
+             and config['Env'] == ['PATH=/usr/bin'] and config['Entrypoint'] == ['/usr/bin/python3.13']
+             and not config.get('Cmd') and not config.get('Healthcheck')
+             and image['RootFS']['Layers'] == ['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f'],
+             'unreviewed worker runtime')
 
 
 def user_quota(path):
@@ -129,7 +135,7 @@ def output(*args):
 
 
 def timeout_kind():
-    version = output('timeout', '--version').splitlines()[0]
+    version = output('/usr/bin/timeout', '--version').splitlines()[0]
     try:
         kind = family(version)
     except ValueError as exc:
@@ -139,10 +145,9 @@ def timeout_kind():
 
 
 def behavior(kind):
-    binary = shutil.which('timeout')
     if kind == 'isolated':
         need(os.access(PYTHON, os.X_OK), 'missing isolated system Python')
-    result = subprocess.run([sys.executable, '-B', Path(__file__).with_name('timeout_m1.py'), kind, binary],
+    result = subprocess.run([sys.executable, '-B', Path(__file__).with_name('timeout_m1.py'), kind, '/usr/bin/timeout'],
                             capture_output=True, stdin=subprocess.DEVNULL, timeout=25)
     need(result.returncode == 0 and not result.stderr, 'deadline subprocess controls failed')
 
@@ -150,8 +155,8 @@ def behavior(kind):
 def tracer_authority(kind, agent):
     # List only. This PID is a policy example, never an attach target.
     command = trace_command(os.getpid(), agent, AGENT_TIMEOUT if agent else WORKER_TIMEOUT, kind)
-    listing = output('sudo', '-n', '-l', *command[2:])
-    need(Path(listing.split()[0]).samefile(PYTHON if kind == 'isolated' else shutil.which('timeout')),
+    listing = output('/usr/bin/sudo', '-n', '-l', *command[2:])
+    need(Path(listing.split()[0]).samefile(PYTHON if kind == 'isolated' else '/usr/bin/timeout'),
          'unexpected privileged supervisor path')
 
 
@@ -198,7 +203,7 @@ def security_option(options, required):
 def docker_space(info):
     root = Path(info['DockerRootDir'])
     need(root.is_absolute() and not root.is_relative_to(MOUNT), 'unexpected Docker storage')
-    blocks, size = output('sudo', '-n', 'stat', '-f', '-c', '%a %S', '--', root).split()
+    blocks, size = output('/usr/bin/sudo', '-n', '/usr/bin/stat', '-f', '-c', '%a %S', '--', root).split()
     free = int(blocks) * int(size)
     print('Docker storage bytes available', free)
     need(free >= GIB + (32 << 20), 'insufficient Docker log and metadata headroom')
@@ -231,7 +236,7 @@ def loop_checks(report, path, required):
 def preflight(path, completed=0):
     report = Report()
     check, passed = report.check, report.passed
-    print('M1.3 read-only preflight', platform.release(), platform.python_version())
+    print('M1.5 read-only preflight', platform.release(), platform.python_version())
     check('platform', lambda: need(platform.system() == 'Linux' and platform.machine() == 'x86_64'
                                    and os.getuid() != 0 and os.geteuid() != 0, 'require non-root Linux x86_64'))
     check('python', lambda: python_policy(sys.version_info[:2], __debug__))
@@ -242,7 +247,7 @@ def preflight(path, completed=0):
     if 'revision' in passed:
         print('HEAD', passed['revision'])
     check('checkout', lambda: need(not output(*git, 'status', '--porcelain'), 'dirty checkout'), 'git')
-    check('strace-version', lambda: output('strace', '-V').splitlines()[0], 'strace')
+    check('strace-version', lambda: output('/usr/bin/strace', '-V').splitlines()[0], 'strace')
     check('reviewed-strace', lambda: tracer_policy(passed['strace-version']), 'strace-version')
     if 'strace-version' in passed:
         print(passed['strace-version'])
@@ -263,6 +268,7 @@ def preflight(path, completed=0):
     check('endpoint-env', lambda: need(not (os.getenv('DOCKER_HOST') or os.getenv('DOCKER_CONTEXT')),
                                        'remove Docker endpoint overrides'))
     check('socket', local_endpoint, 'endpoint-env', 'docker', 'sudo')
+    check('docker-idle', require_idle_docker, 'socket')
     check('daemon', lambda: json.loads(docker('info', '--format', '{{json .}}')), 'socket')
     info = passed.get('daemon')
     check('docker-version', lambda: need(info['ServerVersion'], 'missing Docker server version'), 'daemon')
@@ -280,12 +286,13 @@ def preflight(path, completed=0):
     check('docker-space', lambda: docker_space(info), 'daemon')
     check('root-space', lambda: free_space(Path('/'), 2 * GIB + (32 << 20)))
     check('pinned-image', lambda: inspect_image(docker('image', 'inspect', IMAGE)), 'socket')
+    check('worker-image', lambda: inspect_image(docker('image', 'inspect', WORKER_IMAGE), WORKER_IMAGE), 'socket')
     check('cleanup-supervisor', probe, 'socket', 'platform', 'python', 'checkout', 'ps')
     check('residual-containers', lambda: need(not docker('ps', '-aq', '--filter', 'name=m1-',
           '--filter', 'name=tkcs-lc-step2e-'), 'residual M1 containers'), 'socket')
     check('residual-networks', lambda: need(not docker('network', 'ls', '-q', '--filter',
           'name=tkcs-lc-step2e-'), 'residual networks'), 'socket')
-    check('bundle-count', lambda: need(0 <= completed < 32, 'invalid prior case count'))
+    check('bundle-count', lambda: need(0 <= completed < 35, 'invalid prior case count'))
     required = RESERVE - completed * CASE_LIMIT
     check('evidence-directory', lambda: private_directory(path))
     check('evidence-space', lambda: free_space(path, required), 'bundle-count')

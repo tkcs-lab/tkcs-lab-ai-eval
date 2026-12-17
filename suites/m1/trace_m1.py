@@ -1,6 +1,7 @@
 """Supervisor-only Linux strace transport and offline lifecycle decoder."""
 import errno
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ WORKER_TIMEOUT = 10
 AGENT_TIMEOUT = 120
 TRACE_LIMIT = 32 << 20
 OUTPUT_LIMIT = 128 << 10
-DOCKER = ['sudo', '-n', 'docker']
+DOCKER = ['/usr/bin/sudo', '-n', '/usr/bin/docker', '--host=unix:///var/run/docker.sock']
 
 
 class Blocked(ValueError):
@@ -158,6 +159,42 @@ def decode(raw, diagnostics, root, rc):
     return parents, exits, events
 
 
+def process_identity(pid, identifier):
+    base = Path('/proc') / str(pid)
+    stat = (base / 'stat').read_text()
+    fields = stat.rsplit(')', 1)[1].split()
+    need(stat.startswith(f'{pid} (python') and fields[0] not in ('X', 'Z'), 'not live Python')
+    return dict(pid=pid, start=int(fields[19]), cgroup=(base / 'cgroup').read_text().strip(),
+                container=identifier)
+
+
+def validate_identity(before, after, identifier, pid):
+    need(type(pid) is int and pid > 1 and before == after and before['pid'] == pid
+         and type(before['start']) is int and before['start'] > 0
+         and before['container'] == identifier and re.fullmatch('[a-f0-9]{64}', identifier)
+         and before['cgroup'] in ('0::/docker/' + identifier,
+                                  '0::/system.slice/docker-' + identifier + '.scope'),
+         'traced PID or container identity changed')
+
+
+def target(identifier, agent):
+    rows = docker('top', identifier, '-eo', 'pid,comm').splitlines()[1:]
+    matches = [int(x.split()[0]) for x in rows if x.split()[1].startswith('python')]
+    need(len(rows) == 1 + int(agent) and len(matches) == 1, 'unexpected initial tasks')
+    pid = matches[0]
+    if not agent:
+        need(docker('inspect', '-f', '{{.State.Pid}} {{.AppArmorProfile}}', identifier)
+             == f'{pid} docker-default', 'wrong running worker PID or AppArmor profile')
+    identity = process_identity(pid, identifier)
+    validate_identity(identity, identity, identifier, pid)
+    return identity
+
+
+def verify_attachment(record, identifier):
+    validate_identity(record['before_attach'], record['after_attach'], identifier, record['pid'])
+    need(record['tracer_pid'] > 1, 'missing tracer identity')
+
+
 def tracer_pid(pid):
     status = Path(f'/proc/{pid}/status').read_text()
     match = re.search(r'^TracerPid:[ \t]+([1-9][0-9]*)$', status, re.M)
@@ -169,7 +206,7 @@ def tracer_pid(pid):
 
 def no_tracers():
     # The target is dedicated. Never send a signal to an inferred host PID.
-    result = sp.run(['ps', '-C', 'strace', '-o', 'pid='], capture_output=True, timeout=5)
+    result = sp.run(['/usr/bin/ps', '-C', 'strace', '-o', 'pid='], capture_output=True, timeout=5)
     need(result.returncode == 1 and not result.stdout and not result.stderr,
          'strace still running or absence unverified')
 
@@ -181,7 +218,7 @@ def trace_command(pid, agent, limit, supervisor='gnu'):
     # The deadline must run INSIDE sudo. Killing a local sudo wrapper cannot bound a root tracer.
     command = ['/usr/bin/strace', '-f', '--decode-pids=pidns', '-s', '512', '-o', '/dev/stdout',
                '-e', 'trace=' + (subset if agent else 'all'), '-p', str(pid)]
-    return ['sudo', '-n', *deadline(supervisor, limit, command)]
+    return ['/usr/bin/sudo', '-n', *deadline(supervisor, limit, command)]
 
 
 def finish(processes, name, directory, buffers):
@@ -209,12 +246,15 @@ def finish(processes, name, directory, buffers):
         raise ExceptionGroup('incomplete cleanup or evidence; reconcile planned resources', errors)
 
 
-def capture(directory, name, command, payload, agent=False, supervisor='gnu'):
+def capture(directory, name, command, payload, agent=False, supervisor='gnu', diagnostic=None):
     """Trusted bootstrap reads one line before exec/filter. Never pass a tty."""
+    from runtime_m1 import validate_runtime
     limit = AGENT_TIMEOUT if agent else WORKER_TIMEOUT
-    deadline = time.monotonic() + limit
+    started = time.monotonic()
+    deadline = started + limit
+    evidence = {}
     processes = []
-    attached_pid = None
+    attached_pid = pidfd = None
     buffers = {k: bytearray() for k in ('stdout', 'stderr', 'trace', 'diagnostics')}
     with selectors.DefaultSelector() as poll:
         def launch(argv, keys):
@@ -228,6 +268,7 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu'):
             ready = poll.select(max(0, deadline - time.monotonic()))
             need(ready and time.monotonic() < deadline, 'timeout or missing telemetry')
             for key, _ in ready:
+                need(key.data != 'dead', 'target exited during attach')
                 data = os.read(key.fd, 65536)
                 if not data:
                     poll.unregister(key.fileobj)
@@ -241,14 +282,24 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu'):
         try:
             job = launch(command, ('stdout', 'stderr'))
             while b'\n' not in buffers['stdout']:
-                need(job.poll() is None, 'bootstrap failed')
+                need(poll.get_map(), 'bootstrap failed')
                 pump()
-            need(buffers['stdout'] == b'M1_READY\n', 'unexpected bootstrap')
-            buffers['stdout'].clear()
-            rows = docker('top', name, '-eo', 'pid,comm').splitlines()[1:]
-            matches = [int(x.split()[0]) for x in rows if x.split()[1].startswith('python')]
-            need(len(rows) == 1 + int(agent) and len(matches) == 1, 'unexpected initial tasks')
-            pid = matches[0]
+            marker = buffers['stdout']
+            if agent:
+                need(marker == b'M1_READY\n', 'unexpected bootstrap')
+            else:
+                need(marker.startswith(b'M1_READY '), 'unexpected bootstrap')
+                evidence['runtime'] = json.loads(marker[9:])
+                validate_runtime(evidence['runtime'], diagnostic is not None)
+            marker.clear()
+            before = target(name, agent)
+            pid = before['pid']
+            # Keep a pidfd open over attachment and release. A dead original
+            # process remains detectable even if its numeric PID is reused.
+            pidfd = os.pidfd_open(pid)
+            poll.register(pidfd, selectors.EVENT_READ, 'dead')
+            validate_identity(before, process_identity(pid, name), name, pid)
+            attach_start = time.monotonic()
             tracer = launch(trace_command(pid, agent, limit, supervisor), ('trace', 'diagnostics'))
             while b'\n' not in buffers['diagnostics']:
                 need(tracer.poll() is None, 'attach failed')
@@ -256,6 +307,13 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu'):
             need(attachments(buffers['diagnostics']) == [pid] and tracer.poll() is None,
                  'attach not confirmed')
             attached_pid = tracer_pid(pid)
+            after = target(name, agent)
+            evidence.update(pid=pid, before_attach=before, after_attach=after, tracer_pid=attached_pid)
+            verify_attachment(evidence, name)
+            need(tracer_pid(pid) == attached_pid and not any(k.fd == pidfd for k, _ in poll.select(0)),
+                 'lost attachment')
+            poll.unregister(pidfd)
+            (directory / 'attachment').write_text(json.dumps(evidence))
             (directory / 'tracer-pid').write_text(str(attached_pid))
             need(len(payload) < 32768, 'oversize input')
             # A stalled reader must never defeat the wall deadline.
@@ -270,14 +328,39 @@ def capture(directory, name, command, payload, agent=False, supervisor='gnu'):
                     need(sent, 'incomplete bootstrap input')
                     remaining = remaining[sent:]
             job.stdin.close()
-            while poll.get_map():
-                pump()
-            need(tracer.wait(timeout=2) == 0, 'tracer failure')
-            rc = job.wait(timeout=2)
-            decode(buffers['trace'], buffers['diagnostics'], pid, rc)
-            return dict(pid=pid, rc=rc, tracer=0)
+            if diagnostic == 'tracer':
+                # No workload release after this point. Let the privileged
+                # deadline fire first against a fixed, self-bounded sleeper.
+                deadline = attach_start + limit + 4
+                while tracer.poll() is None:
+                    if poll.select(.05):
+                        pump()
+                    need(time.monotonic() < deadline, 'privileged tracer outlived grace')
+                evidence.update(tracer=tracer.returncode, elapsed=time.monotonic() - attach_start)
+                need(job.poll() is None and not Path(f'/proc/{attached_pid}').exists(),
+                     'tracer termination unconfirmed')
+                docker('kill', name)
+            try:
+                while poll.get_map():
+                    pump()
+            except Blocked as exc:
+                if diagnostic != 'wall' or str(exc) != 'timeout or missing telemetry':
+                    raise
+                evidence['elapsed'] = time.monotonic() - started
+                need(job.poll() is None and tracer.poll() is None, 'premature termination')
+                docker('kill', name)
+                deadline = time.monotonic() + 4
+                while poll.get_map():
+                    pump()
+            evidence.update(tracer=tracer.wait(timeout=2), rc=job.wait(timeout=2))
+            if diagnostic is None:
+                need(evidence['tracer'] == 0, 'tracer failure')
+                decode(buffers['trace'], buffers['diagnostics'], pid, evidence['rc'])
+            return evidence
         finally:
             try:
+                if pidfd is not None:
+                    os.close(pidfd)
                 finish(processes, name, directory, buffers)
             finally:
                 if attached_pid is not None:

@@ -21,15 +21,31 @@ FORK = (b'50 clone(child_stack=NULL, flags=SIGCHLD <unfinished ...>\n'
         b'50 <... clone resumed>) = 51\n')
 
 
+ID = '1' * 64
+IDENTITY = dict(pid=50, start=123, cgroup='0::/docker/' + ID, container=ID)
+RUNTIME = dict(clean=True, pid=1, uid=10001, gid=10001, apparmor='docker-default (enforce)',
+               security=[0, 0, 1, 2], readonly=['/', '/workspace'], private=True,
+               limits=['50000 100000', '268435456', '0', '1'],
+               rlimits=[[0, 0], [64, 64], [128 << 20, 128 << 20], [2, 3]])
+
+
 def inspect():
-    return dict(Image=w.IMAGE, Config=dict(User='10001:10001', Entrypoint=['/usr/bin/env'],
+    return dict(Id=ID, Image=w.WORKER_IMAGE, AppArmorProfile='',
+                Config=dict(User='10001:10001', Entrypoint=['/usr/bin/python3.13'],
+                            Image=w.WORKER_IMAGE, Tty=False, WorkingDir='/workspace',
+                            Env=['PATH=/usr/bin'], Hostname=ID[:12],
                                           Cmd=w.command()),
-                HostConfig=dict(NetworkMode='none', ReadonlyRootfs=True, Privileged=False,
+                HostConfig=dict(Runtime='runc', CgroupnsMode='private', UTSMode='', UsernsMode='',
+                                CgroupParent='', GroupAdd=[], Binds=[], VolumesFrom=[], OomKillDisable=False,
+                                RestartPolicy={'Name': 'no'}, MaskedPaths=list(w.MASKED),
+                                ReadonlyPaths=list(w.READONLY),
+                                Ulimits=[dict(Name=k, Soft=v, Hard=v) for k, v in w.ULIMITS.items()],
+                                NetworkMode='none', ReadonlyRootfs=True, Privileged=False,
                                 CapAdd=[], CapDrop=['ALL'], SecurityOpt=['no-new-privileges'],
                                 Devices=[], PidMode='', IpcMode='none', Memory=256 << 20,
                                 MemorySwap=256 << 20, PidsLimit=1, NanoCpus=500000000,
                                 LogConfig={'Type': 'none'}),
-                Mounts=[dict(Type='bind', Source='/input', Destination='/workspace', RW=False)])
+                Mounts=[dict(Type='bind', Propagation='rprivate', Source='/input', Destination='/workspace', RW=False)])
 
 
 class M1(unittest.TestCase):
@@ -40,7 +56,8 @@ class M1(unittest.TestCase):
         self.data = dict(inspect=inspect(), source='/input', before='final', after='final',
                          removed=True, tracer=0, input=t.sha(w.payload('public')), kind='public',
                          state=dict(Status='exited', OOMKilled=False, Error='', ExitCode=0),
-                         pid=50, rc=0)
+                         pid=50, rc=0, runtime=RUNTIME, tracer_pid=51,
+                         before_attach=IDENTITY, after_attach=IDENTITY)
         (self.root / 'stdout').write_bytes(b'public billing checks pass\n')
         (self.root / 'stderr').write_bytes(b'')
 

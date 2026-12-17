@@ -6,11 +6,19 @@ import re
 import subprocess
 import time
 
-from cleanup_supervisor import LABEL, plan
-from trace_m1 import need, sha
+from cleanup_supervisor import LABEL, IMAGE, WORKER_IMAGE, plan
+from trace_m1 import DOCKER, need, sha
 
 PROGRAM = Path(__file__).with_name('cleanup_supervisor.py')
-DIGEST = '1ed3080e41217ef9a62ca12943e83881f82d1fe9b1627a7a50eae4a67e779995'
+DIGEST = 'fb966d04e578b2a89af3aa7e205ce43f7823013d4f4ac4d3d4c4fb2a9afa1713'
+
+
+def require_idle_docker():
+    # Unfiltered running inventory. Unrelated stopped containers may remain.
+    result = subprocess.run([*DOCKER, 'ps', '-q'], stdin=subprocess.DEVNULL,
+                            capture_output=True, timeout=20)
+    need(result.returncode == 0 and result.stderr == b'', 'Docker inventory unverified')
+    need(result.stdout == b'', 'dedicated host has running containers')
 
 
 def launch(name, receipt):
@@ -34,6 +42,9 @@ def validate(data, name, objects):
         need(obj['Name'] == ('' if network else '/') + resource
              and labels[LABEL] == token,
              'cleanup ownership mismatch')
+        if not network:
+            need(obj['Image'] == (WORKER_IMAGE if resource.startswith('m1-') else IMAGE),
+                 'wrong cleanup image')
         ids[resource] = obj['Id']
     transcript(data, token, ids)
 
@@ -79,6 +90,10 @@ class Guard:
     def arm(self, resource):
         _, expected = self.items[len(self.ids)]
         need(resource == expected, 'unexpected resource')
+        # Recheck before the first resource of each plan. Later resources
+        # in a combined plan share the already-running synthetic relay.
+        if not self.ids:
+            require_idle_docker()
         self.send(b'?')
         self.line('ARMED ' + expected)
         return ['--label', LABEL + '=' + self.token]
@@ -113,14 +128,20 @@ def watchdog(name, directory=None):
           os.open(directory / 'cleanup', os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600))
     with os.fdopen(fd, 'r+b') as receipt:
         guard = Guard(name, receipt.fileno())
+        failed = False
         try:
             guard.ready()
             yield guard
             guard.finish()
+        except BaseException:
+            failed = True
+            raise
         finally:
             guard.proc.stdin.close()
             # Even on interruption, allow the detached helper to finish.
-            need(guard.proc.wait(timeout=140) == 0, 'cleanup blocked, inspect private receipt')
+            status = guard.proc.wait(timeout=140)
+            if not failed:
+                need(status == 0, 'cleanup blocked, inspect private receipt')
 
 
 def probe():

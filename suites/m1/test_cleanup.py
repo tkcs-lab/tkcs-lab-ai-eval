@@ -52,7 +52,8 @@ def docker(*args):
     if args[1] == 'inspect':
         if args[0] == 'network':
             return [f'{identifier} {resource} {token} bridge true']
-        return [f'{identifier} /{resource} {token} {IMAGE}']
+        image = WORKER_IMAGE if resource.startswith('m1-') else IMAGE
+        return [f'{identifier} /{resource} {token} {image}']
     require(args[:-1] in [('network','rm'), ('rm','-f')])
     if scenario == 'failure':
         raise OSError
@@ -80,6 +81,7 @@ class Protocol(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.receipt = self.root / 'cleanup'
         self.scenario = 'normal'
+        self.idle = self.enterContext(patch.object(client, 'require_idle_docker'))
         self.launch = self.enterContext(patch.object(client, 'launch', side_effect=lambda *args:
                                                     synthetic(*args, self.scenario)))
 
@@ -98,11 +100,12 @@ class Protocol(unittest.TestCase):
         with client.watchdog(NETWORK, self.root) as guard:
             for i, (_, name) in enumerate(helper.plan(NETWORK), 1):
                 self.create(guard, name, str(i) * 64)
+        self.idle.assert_called_once_with()
         data = self.receipt.read_bytes()
         labels = {helper.LABEL: guard.token}
         objects = [dict(Name=NETWORK, Id='1'*64, Labels=labels),
-                   dict(Name='/'+NETWORK+'-relay', Id='2'*64, Config=dict(Labels=labels)),
-                   dict(Name='/'+NETWORK+'-agent', Id='3'*64, Config=dict(Labels=labels))]
+                   dict(Name='/'+NETWORK+'-relay', Id='2'*64, Image=m1.IMAGE, Config=dict(Labels=labels)),
+                   dict(Name='/'+NETWORK+'-agent', Id='3'*64, Image=m1.IMAGE, Config=dict(Labels=labels))]
         client.validate(data, NETWORK, objects)
         for bad in (data[:-1], data + b'OK\n', data.replace(b'REMOVED', b'BOUND'),
                     data.replace(b'READY', b'BLOCKED')):
@@ -128,7 +131,7 @@ class Protocol(unittest.TestCase):
         log = '{"Type":"json-file","Config":{"max-size":"16m","max-file":"1"}}'
         results = [Mock(stdout=str(i).encode()*64) for i in range(1, 4)]
         with (patch.object(m1.gate_dell, 'main', driver),
-              patch.object(m1.gate_dell, 'docker', side_effect=[*results, None]) as invoke,
+              patch.object(m1, 'invoke', side_effect=[*results, None]) as invoke,
               patch.object(m1, 'docker', side_effect=[log, '127.0.0.1', log])):
             m1.combined(self.root, 'read_allowed')
         calls = invoke.call_args_list
@@ -147,7 +150,7 @@ class Protocol(unittest.TestCase):
     def test_failed_worker_create_reconciles(self):
         folder = self.root / 'public'
         with (patch.object(worker, 'docker', side_effect=subprocess.TimeoutExpired('create', 20)),
-              self.assertRaises(ValueError)):
+              self.assertRaises(subprocess.TimeoutExpired)):
             worker.execute(folder, 'public', b'fake', WORKER)
         self.assertTrue((folder / 'cleanup').read_text().endswith('REMOVED ' + ID + '\nBLOCKED eof\n'))
 
@@ -170,7 +173,7 @@ class Protocol(unittest.TestCase):
         driver.assert_not_called()
 
     def test_eof_during_create(self):
-        with self.assertRaises(ValueError), client.watchdog(WORKER, self.root) as guard:
+        with self.assertRaises(KeyboardInterrupt), client.watchdog(WORKER, self.root) as guard:
             guard.arm(WORKER)
             raise KeyboardInterrupt
         self.assertTrue(self.receipt.read_text().endswith('REMOVED ' + ID + '\nBLOCKED eof\n'))
@@ -249,10 +252,10 @@ class Boundary(unittest.TestCase):
                 helper.plan(name)
 
     def test_mismatch_never_removes(self):
-        good = f'{ID} /{WORKER} token {helper.IMAGE}'
+        good = f'{ID} /{WORKER} token {helper.WORKER_IMAGE}'
         for ids, info in [([ID, ID], good), ([ID[:12]], good), ([ID], good.replace('token', 'other')),
                           ([ID], good.replace(WORKER, 'other')), ([ID], good.replace(ID, '2'*64)),
-                          ([ID], good.replace(helper.IMAGE, 'other')), (['2'*64], good.replace(ID, '2'*64))]:
+                          ([ID], good.replace(helper.WORKER_IMAGE, 'other')), (['2'*64], good.replace(ID, '2'*64))]:
             with (patch.object(helper, 'inventory', return_value=ids),
                   patch.object(helper, 'docker', return_value=[info]) as command,
                   patch.object(helper, 'clear', side_effect=ValueError)):

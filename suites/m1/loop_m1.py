@@ -12,8 +12,10 @@ BACKING = Path('/var/lib/m1-evidence/disk.ext4')
 SIZE = 16 << 30
 
 
-def query(*args):
-    return subprocess.check_output(['sudo', '-n', *args], text=True, timeout=10,
+def query(tool, *args):
+    executable = {'filefrag': '/usr/sbin/filefrag', 'dmsetup': '/usr/sbin/dmsetup',
+                  'losetup': '/usr/sbin/losetup'}[tool]
+    return subprocess.check_output(['/usr/bin/sudo', '-n', executable, *args], text=True, timeout=10,
                                    stdin=subprocess.DEVNULL, stderr=subprocess.PIPE).strip()
 
 

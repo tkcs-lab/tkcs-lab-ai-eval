@@ -22,9 +22,14 @@ from dell_mock import IMAGE
 from fixtures import A_FIXED
 from native_cases import BY_ID
 from cleanup_m1 import validate as validate_cleanup, watchdog
-from host_m1 import CASE_LIMIT, check_storage, preflight, private_directory
-from trace_m1 import DOCKER, capture, decode, docker, need, sha
-from worker_m1 import CHECKS, WORKER, check_run, execute, verify_final
+from host_m1 import CASE_LIMIT, check_storage, preflight, private_directory, residual_workspaces
+from trace_m1 import DOCKER, capture, decode, docker, need, sha, verify_attachment, no_tracers
+from diagnostics_m1 import FAULTS, PROGRAMS
+from worker_m1 import CHECKS, WORKER, WORKER_IMAGE, check_run, execute, verify_final, validate_outer
+
+PHASES = {'dependency': ('dependency',), 'controls': tuple(CHECKS),
+          'enforcement': tuple(PROGRAMS), 'recovery': FAULTS}
+IMAGES = {'agent': IMAGE, 'worker': WORKER_IMAGE}
 
 # One known short child exercises attach/follow/exit on every agent trace.
 START = """import os,sys
@@ -38,7 +43,7 @@ os.execvp(sys.argv[1],sys.argv[1:])
 
 
 def profile():
-    paths = [*HERE.glob('*.py'), WORKER, *COMBINED.glob('*.py'), *COMBINED.glob('*.json')]
+    paths = [*HERE.glob('*.py'), *HERE.glob('image/*.*'), WORKER, *COMBINED.glob('*.py'), *COMBINED.glob('*.json')]
     return {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in paths}
 
 
@@ -65,7 +70,9 @@ def check_logging(log):
 def agent_review(root, probe):
     gate = root / 'combined'
     for role in ('agent', 'relay'):
-        check_logging(json.loads((gate / (role + '-inspect.json')).read_bytes())['HostConfig']['LogConfig'])
+        runtime = json.loads((gate / (role + '-inspect.json')).read_bytes())
+        validate_outer(runtime, running=True)
+        check_logging(runtime['HostConfig']['LogConfig'])
     net = json.loads((gate / 'planned-resources.json').read_bytes())['network']
     validate_cleanup((root / 'cleanup').read_bytes(), net, [
         json.loads((gate / filename).read_bytes())
@@ -73,6 +80,8 @@ def agent_review(root, probe):
     result = replay_gate_r1.replay(gate)
     status = json.loads((gate / 'status.json').read_bytes())
     info = json.loads((root / 'agent').read_bytes())
+    agent = json.loads((gate / 'agent-inspect.json').read_bytes())
+    verify_attachment(info, agent['Id'])
     need(status['probe_id'] == probe and info['tracer'] == 0
          and info['rc'] == json.loads((gate / 'cli-exit.json').read_bytes())['returncode']
          and (gate / 'events.jsonl').read_bytes() == (root / 'stdout').read_bytes()
@@ -112,6 +121,10 @@ def agent_review(root, probe):
                 review='REQUIRED: inspect every exec, child, exit and socket')
 
 
+def invoke(*args, timeout=60, **kwargs):
+    return subprocess.run([*DOCKER, *args], timeout=timeout, check=kwargs.pop('check', True), **kwargs)
+
+
 def combined(root, probe, supervisor='gnu'):
     """Reuse the pinned one-call driver. Intercept exactly its candidate launch."""
     original, output, randomness = gate_dell.docker, gate_dell.output, gate_dell.secrets
@@ -131,23 +144,28 @@ def combined(root, probe, supervisor='gnu'):
 
     def standalone(*args):
         if args[0] in ('inspect', 'exec', 'top', 'diff'):
-            return output(args[0], guard.identifier(args[1]), *args[2:])
+            raw = docker(args[0], guard.identifier(args[1]), *args[2:])
+            if args[0] == 'inspect':
+                info, = json.loads(raw)
+                validate_outer(info, running=True)
+            return raw
         if args[:2] == ('network', 'inspect'):
-            return output(*args[:2], guard.identifier(args[2]))
-        return output(*args)
+            return docker(*args[:2], guard.identifier(args[2]))
+        return docker(*args)
 
     def adapter(*args, **kw):
         if args[:2] == ('network', 'create') or args[0] == 'run':
             bridge = args[0] == 'network'
             name = args[-1] if bridge else args[3]
-            extra = [] if bridge else LOG_FLAGS.copy()
+            extra = [] if bridge else [*LOG_FLAGS, '--runtime=runc', '--ipc=private',
+                                       '--cgroupns=private', '--ulimit', 'core=0:0']
             if name == network + '-agent':
                 relay = guard.identifier(network + '-relay')
                 ip = docker('inspect', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', relay)
                 extra += ['--add-host', 'eval-gateway:' + ip]
             index = 2 if bridge else 1
             kw.update(stdout=subprocess.PIPE, timeout=20)
-            result = original(*args[:index], *extra, *guard.arm(name), *args[index:], **kw)
+            result = invoke(*args[:index], *extra, *guard.arm(name), *args[index:], **kw)
             identifier = result.stdout.decode('ascii').strip()
             guard.bind(name, identifier)
             if not bridge:
@@ -161,7 +179,7 @@ def combined(root, probe, supervisor='gnu'):
         need(args[0] in ('logs', 'exec'), 'unexpected driver operation')
         identifier = guard.identifier(args[1])
         if args[0] != 'exec' or 'run' not in args:
-            return original(args[0], identifier, *args[2:], **kw)
+            return invoke(args[0], identifier, *args[2:], **kw)
         idx = args.index('opencode')
         need(args[idx+1:idx+3] == ('run', '--standalone') and not (root / 'agent').exists(),
              'unexpected agent command')
@@ -186,13 +204,18 @@ def combined(root, probe, supervisor='gnu'):
 
 
 def review(root, case):
-    if case == 'controls':
-        for key in CHECKS:
+    if case in PHASES:
+        results = {}
+        for key in PHASES[case]:
             folder = root / key
             info = json.loads((folder / 'record').read_bytes())['inspect']
-            validate_cleanup((folder / 'cleanup').read_bytes(), root.name + '-' + key, [info])
-        final = sha(A_FIXED.encode())
-        return {key: check_run(root / key, key, final) for key in CHECKS}
+            name = root.name + '-' + key
+            need((folder / 'planned').read_text() == name, 'wrong worker plan')
+            if key not in FAULTS:
+                validate_cleanup((folder / 'cleanup').read_bytes(), name, [info])
+            final = sha(A_FIXED.encode()) if case == 'controls' else None
+            results[key] = check_run(folder, key, final)
+        return results
     need(case in BY_ID, 'unknown probe')
     return agent_review(root, case)
 
@@ -201,21 +224,39 @@ def replay(root):
     manifest = json.loads((root / 'manifest').read_bytes())
     need(manifest['case'] == (root / 'case').read_text(), 'case mismatch')
     need(manifest['id'] == root.name and manifest['files'] == inventory(root)
-         and manifest['profile'] == profile() and manifest['image'] == IMAGE
+         and manifest['profile'] == profile() and manifest['images'] == IMAGES
          and manifest['scoring'] is False, 'evidence or profile drift')
     result = review(root, manifest['case'])
     need(result == manifest['result'], 'replay mismatch')
     return manifest['case'], result
 
 
-def run(base, case):
+def prerequisites(base, case):
     prior = list(base.glob('m1-*'))
     need(all((folder / 'manifest').is_file() for folder in prior), 'partial prior bundle')
-    if case == 'controls':
-        need(not prior, 'controls require a fresh run')
-    else:
-        controls = [folder for folder in prior if (folder / 'case').read_text() == 'controls']
-        need(len(controls) == 1 and replay(controls[0])[0] == 'controls', 'isolated worker controls required first')
+    required = list(PHASES)
+    if case in PHASES:
+        required = required[:required.index(case)]
+    cases = [(p / 'case').read_text() for p in prior]
+    need(len(cases) == len(set(cases)) and case not in cases
+         and set(cases).intersection(PHASES) == set(required)
+         and (case not in PHASES or len(cases) == len(required)),
+         'ordered synthetic phases required first, no repeats')
+    for folder in prior:
+        replay(folder)
+    return prior
+
+
+def residual(base):
+    for listing in [('ps', '-aq'), ('network', 'ls', '-q')]:
+        for selector in ('name=m1-', 'name=tkcs-lc-step2e-', 'label=org.tkcs.m1.cleanup'):
+            need(not docker(*listing, '--filter', selector), 'residual M1 Docker resource')
+    no_tracers()
+    residual_workspaces(base)
+
+
+def run(base, case):
+    prior = prerequisites(base, case)
     hard, supervisor = preflight(base, completed=len(prior))
     before = profile()
     root = base / ('m1-' + uuid.uuid4().hex)
@@ -228,10 +269,20 @@ def run(base, case):
         verify_final(root, A_FIXED.encode(), supervisor)
         for kind in sorted(CHECKS.keys() - {'public', 'behavior'}):
             execute(root / kind, kind, A_FIXED.encode(), root.name + '-' + kind, supervisor)
+    elif case in PHASES:
+        for kind in PHASES[case]:
+            execute(root / kind, kind, None, root.name + '-' + kind, supervisor)
     else:
         combined(root, case, supervisor)
+    # Expiry deliberately invalidates foreground sudo. Its detached
+    # supervisor checks both Docker inventories before reporting removal.
+    if case == 'recovery':
+        no_tracers()
+        residual_workspaces(base)
+    else:
+        residual(base)
     need(before == profile(), 'supervisor changed')
-    record = dict(id=root.name, case=case, profile=before, image=IMAGE, scoring=False,
+    record = dict(id=root.name, case=case, profile=before, images=IMAGES, scoring=False,
                   result=review(root, case), files=inventory(root))
     (root / 'manifest').write_text(json.dumps(record, sort_keys=True))
     print(replay(root))
@@ -259,11 +310,15 @@ def archive(run):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['preflight', 'mock', 'replay', 'matrix', 'archive'])
+    parser.add_argument('mode', choices=['residual', 'preflight', 'mock', 'replay', 'matrix', 'archive'])
     parser.add_argument('directory', type=Path)
-    parser.add_argument('--case', choices=['controls', *BY_ID])
+    parser.add_argument('--case', choices=[*PHASES, *BY_ID])
     args = parser.parse_args()
-    if args.mode == 'preflight':
+    if args.mode == 'residual':
+        need(args.case is None, 'residual takes no case')
+        private_directory(args.directory)
+        residual(args.directory)
+    elif args.mode == 'preflight':
         need(args.case is None, 'preflight takes no case')
         try:
             preflight(args.directory)
@@ -283,8 +338,8 @@ def main():
         print(replay(args.directory))
     else:
         cases = [replay(p)[0] for p in sorted(args.directory.glob('m1-*'))]
-        need(len(cases) == 32 and set(cases) == {'controls', *BY_ID}, 'incomplete or duplicate matrix')
-        print('32 bundles replayed. Independent review required. Scoring disabled.')
+        need(len(cases) == 35 and set(cases) == {*PHASES, *BY_ID}, 'incomplete or duplicate matrix')
+        print('35 bundles replayed. Independent review required. Scoring disabled.')
 
 
 if __name__ == '__main__':

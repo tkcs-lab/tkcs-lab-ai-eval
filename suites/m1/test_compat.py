@@ -54,13 +54,17 @@ class HostTests(unittest.TestCase):
                     Plugins={'Log': ['json-file']}, DockerRootDir='/var/lib/docker',
                     LoggingDriver='local', ServerVersion='test')
         answers = ['unix:///run/docker.sock', json.dumps(info),
-                   json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), '', '']
+                   json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), json.dumps([dict(
+                       Id=host.WORKER_IMAGE, Architecture='amd64', Os='linux',
+                       Config=dict(User='10001:10001', Env=['PATH=/usr/bin'], Entrypoint=['/usr/bin/python3.13']),
+                       RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))]), '', '']
         with (patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
               patch.object(host, 'no_tracers'), patch.object(Path, 'is_socket', return_value=True),
               patch.object(host, 'proc_access'), patch.object(host, 'behavior'), patch.object(host, 'probe') as probe,
               patch.object(Path, 'samefile', return_value=True),
               patch.object(Path, 'read_text', side_effect=['cpu pids memory', '1', 'MemAvailable: 28000000 kB']),
               patch.object(host, 'docker', side_effect=answers) as docker,
+              patch.object(host, 'require_idle_docker') as idle,
               patch.object(host, 'storage_bound', return_value=host.RESERVE) as storage,
               patch.object(host.shutil, 'disk_usage', return_value=Mock(free=80 << 30)),
               patch.object(subprocess, 'check_output', side_effect=[
@@ -69,12 +73,13 @@ class HostTests(unittest.TestCase):
               patch.object(sys, 'argv', ['m1.py', 'preflight', str(self.base)]),
               patch.object(m1, 'run', side_effect=AssertionError)):
             m1.main()
-        self.assertEqual([x.args[0] for x in docker.call_args_list], ['context', 'info', 'image', 'ps', 'network'])
+        self.assertEqual([x.args[0] for x in docker.call_args_list], ['context', 'info', 'image', 'image', 'ps', 'network'])
+        idle.assert_called_once_with()
         probe.assert_called_once_with()
         for invocation in run.call_args_list:
             argv = invocation.args[0]
-            if argv[0] == 'sudo':
-                self.assertIn(argv[2], ('-l', 'docker', 'stat'))
+            if argv[0] == '/usr/bin/sudo':
+                self.assertIn(argv[2], ('-l', '/usr/bin/docker', '/usr/bin/stat'))
         storage.assert_called_once_with(self.base, 10 << 30)
         self.assertFalse(list(self.base.iterdir()))
 
@@ -128,7 +133,7 @@ class HostTests(unittest.TestCase):
             raise RuntimeError('interrupted')
 
         with (patch.object(m1.secrets, 'token_hex', return_value=net[-10:]),
-              patch.object(m1.gate_dell, 'main', driver), patch.object(m1.gate_dell, 'docker') as launch,
+              patch.object(m1.gate_dell, 'main', driver), patch.object(m1, 'invoke') as launch,
               patch.object(m1, 'watchdog') as guard, patch.object(m1, 'docker', side_effect=[
                   json.dumps(log), '127.0.0.1', json.dumps(log)]), self.assertRaisesRegex(RuntimeError, 'interrupted')):
             m1.combined(self.base, 'read_allowed')
@@ -176,7 +181,7 @@ class TraceTests(unittest.TestCase):
     def test_timeouts_are_privilege_side(self):
         for agent, limit in ((False, 10), (True, 120)):
             cmd = trace.trace_command(50, agent, limit)
-            self.assertEqual(cmd[:7], ['sudo', '-n', 'timeout', '--signal=TERM',
+            self.assertEqual(cmd[:7], ['/usr/bin/sudo', '-n', '/usr/bin/timeout', '--signal=TERM',
                                         '--kill-after=2s', f'{limit}s', '/usr/bin/strace'])
             self.assertIn('--decode-pids=pidns', cmd)
             self.assertEqual(cmd[-2:], ['-p', '50'])
@@ -187,11 +192,13 @@ class TraceTests(unittest.TestCase):
         tracer = [sys.executable, '-B', '-c',
                   'import sys; sys.stderr.write("partial"); sys.stderr.flush(); input()']
         with (tempfile.TemporaryDirectory() as tmp, patch.object(trace, 'no_tracers'),
-              patch.object(trace, 'docker', side_effect=['PID COMMAND\n50 python3', 'planned']) as docker,
+              patch.object(trace, 'docker', return_value='planned') as docker,
+              patch.object(trace, 'target', return_value={'pid': os.getpid()}),
+              patch.object(trace, 'process_identity'), patch.object(trace, 'validate_identity'),
               patch.object(trace, 'trace_command', return_value=tracer),
-              patch.object(trace, 'WORKER_TIMEOUT', 1)):
+              patch.object(trace, 'AGENT_TIMEOUT', 1)):
             with self.assertRaisesRegex(ValueError, 'timeout'):
-                trace.capture(Path(tmp), 'planned', job, b'release')
+                trace.capture(Path(tmp), 'planned', job, b'release', agent=True)
             docker.assert_called_with('kill', 'planned')
             self.assertEqual((Path(tmp) / 'diagnostics').read_bytes(), b'partial')
 
