@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Arm M1 cleanup in the authenticated terminal before detaching. Verify ownership and full Docker IDs, require cleanup receipts and probe the helper during preflight. Dell validation remains pending.
+
 - Accept Docker’s default-profile AppArmor entry in the M1.2 preflight. Block conflicting security records and keep the built-in seccomp and cgroup namespace checks exact.
 
 - Add M1.2 aggregate preflight, behavior-tested tracer deadlines, bounded loop evidence and checked archive creation. Require isolated worker controls first. Dell qualification remains pending.

@@ -141,8 +141,8 @@ def execute(folder, kind, code, name, supervisor='gnu'):
     """Call only with supervisor-captured final bytes, never a candidate path."""
     need(type(code) is bytes and 0 < len(code) <= 65536, 'invalid code')
     folder.mkdir()
-    with (tempfile.TemporaryDirectory(dir=folder, prefix='m1-worker-') as tmp,
-          watchdog([name])):
+    with (watchdog(name, folder) as guard,
+          tempfile.TemporaryDirectory(dir=folder, prefix='m1-worker-') as tmp):
         workspace = Path(tmp) / 'input'
         (workspace / 'src').mkdir(parents=True)
         (workspace / SOURCE).write_bytes(code)
@@ -152,31 +152,29 @@ def execute(folder, kind, code, name, supervisor='gnu'):
                       input=sha(payload(kind)), removed=False)
         (folder / 'planned').write_text(name)
         try:
-            identifier = docker('create', '-i', '--name', name, '--pull=never',
+            identifier = docker('create', *guard.arm(name), '-i', '--name', name, '--pull=never',
                                 '--network=none', '--ipc=none', '--read-only', '--user=10001:10001',
                                 '--cap-drop=ALL', '--security-opt=no-new-privileges',
                                 '--memory=256m', '--memory-swap=256m', '--cpus=0.5',
                                 '--pids-limit=1', '--log-driver=none', '--workdir=/workspace',
                                 '--mount', f'type=bind,src={workspace},dst=/workspace,readonly',
                                 '--entrypoint=/usr/bin/env', IMAGE, *command())
+            guard.bind(name, identifier)
             info, = json.loads(docker('inspect', identifier))
             info['Config'].pop('Env', None)
             record['inspect'] = info
             validate_inspect(info, str(workspace))
-            record.update(capture(folder, name, [*DOCKER, 'start', '-ai', identifier], payload(kind),
+            record.update(capture(folder, identifier, [*DOCKER, 'start', '-ai', identifier], payload(kind),
                                   supervisor=supervisor))
             state = json.loads(docker('inspect', '-f', '{{json .State}}', identifier))
             need(state['Status'] == 'exited' and not state['OOMKilled'] and not state['Error']
                  and state['ExitCode'] == record['rc'], 'worker state mismatch')
             record['state'] = state
             record['after'] = frozen(workspace)
+            guard.finish()
+            record['removed'] = True
         finally:
-            try:
-                need(docker('rm', '-f', name) == name and
-                     not docker('ps', '-aq', '--filter', 'name=^/' + name + '$'), 'cleanup failed')
-                record['removed'] = True
-            finally:
-                (folder / 'record').write_text(json.dumps(record))
+            (folder / 'record').write_text(json.dumps(record))
     need(not Path(tmp).exists(), 'temporary workspace remains')
     return check_run(folder, kind, sha(code))
 

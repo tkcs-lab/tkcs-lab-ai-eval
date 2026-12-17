@@ -12,6 +12,7 @@ from unittest.mock import Mock, call, patch
 
 import m1
 import cleanup_m1 as cleanup
+import cleanup_supervisor as privileged
 import host_m1 as host
 import trace_m1 as trace
 import worker_m1 as worker
@@ -56,7 +57,7 @@ class HostTests(unittest.TestCase):
                    json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), '', '']
         with (patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
               patch.object(host, 'no_tracers'), patch.object(Path, 'is_socket', return_value=True),
-              patch.object(host, 'proc_access'), patch.object(host, 'behavior'),
+              patch.object(host, 'proc_access'), patch.object(host, 'behavior'), patch.object(host, 'probe') as probe,
               patch.object(Path, 'samefile', return_value=True),
               patch.object(Path, 'read_text', side_effect=['cpu pids memory', '1', 'MemAvailable: 28000000 kB']),
               patch.object(host, 'docker', side_effect=answers) as docker,
@@ -64,12 +65,12 @@ class HostTests(unittest.TestCase):
               patch.object(host.shutil, 'disk_usage', return_value=Mock(free=80 << 30)),
               patch.object(subprocess, 'check_output', side_effect=[
                   'revision', '', 'strace -- version 6.19', 'timeout (GNU coreutils) 9.7',
-                  '/usr/bin/timeout', '/usr/bin/timeout', '10000000 4096', b'']) as run,
+                  '/usr/bin/timeout', '/usr/bin/timeout', '10000000 4096']) as run,
               patch.object(sys, 'argv', ['m1.py', 'preflight', str(self.base)]),
               patch.object(m1, 'run', side_effect=AssertionError)):
             m1.main()
         self.assertEqual([x.args[0] for x in docker.call_args_list], ['context', 'info', 'image', 'ps', 'network'])
-        self.assertEqual(run.call_args.args[0][:4], [*trace.DOCKER, 'ps'])
+        probe.assert_called_once_with()
         for invocation in run.call_args_list:
             argv = invocation.args[0]
             if argv[0] == 'sudo':
@@ -120,12 +121,14 @@ class HostTests(unittest.TestCase):
         log = dict(Type='json-file', Config={'max-size': '16m', 'max-file': '1'})
 
         def driver():
+            self.assertEqual(net, 'tkcs-lc-step2e-' + m1.gate_dell.secrets.token_hex(5))
             m1.gate_dell.docker('network', 'create', net)
             for role in ('relay', 'agent'):
                 m1.gate_dell.docker('run', '-d', '--name', net + '-' + role)
             raise RuntimeError('interrupted')
 
-        with (patch.object(m1.gate_dell, 'main', driver), patch.object(m1.gate_dell, 'docker') as launch,
+        with (patch.object(m1.secrets, 'token_hex', return_value=net[-10:]),
+              patch.object(m1.gate_dell, 'main', driver), patch.object(m1.gate_dell, 'docker') as launch,
               patch.object(m1, 'watchdog') as guard, patch.object(m1, 'docker', side_effect=[
                   json.dumps(log), '127.0.0.1', json.dumps(log)]), self.assertRaisesRegex(RuntimeError, 'interrupted')):
             m1.combined(self.base, 'read_allowed')
@@ -193,13 +196,14 @@ class TraceTests(unittest.TestCase):
             self.assertEqual((Path(tmp) / 'diagnostics').read_bytes(), b'partial')
 
     def test_guard_reconciles_on_exception(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            marker = Path(tmp) / 'checked'
-            with patch.object(cleanup, 'reconcile', side_effect=lambda names, _: marker.write_text(names[0])):
-                with self.assertRaises(KeyboardInterrupt):
-                    with cleanup.watchdog(['planned']):
-                        raise KeyboardInterrupt
-            self.assertEqual(marker.read_text(), 'planned')
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(cleanup, 'Guard') as guard,
+              self.assertRaises(KeyboardInterrupt)):
+            guard.return_value.proc.wait.return_value = 0
+            with cleanup.watchdog('planned', Path(tmp)):
+                raise KeyboardInterrupt
+        guard.return_value.proc.stdin.close.assert_called_once()
+        guard.return_value.proc.wait.assert_called_once()
+        guard.return_value.finish.assert_not_called()
 
     def test_failed_termination_still_reaps_and_saves(self):
         first, second = Mock(), Mock()
@@ -231,23 +235,28 @@ class TraceTests(unittest.TestCase):
                 trace.no_tracers()
 
     def test_reconcile_attempts_every_resource(self):
-        with (patch.object(cleanup, 'docker', side_effect=['id', OSError(), 'other', 'relay', '',
-                                                          'bridge', 'bridge', '']) as docker,
-              patch.object(cleanup, 'no_tracers') as check, self.assertRaisesRegex(ValueError, 'agent')):
-            cleanup.reconcile(['agent', 'relay'], 'bridge')
+        items = privileged.plan('tkcs-lc-step2e-0123456789')
+        armed = [(item, key, 0) for item, key in zip(items, ['bridge', 'relay', 'agent'])]
+        with (patch.object(privileged, 'identify', side_effect=['agent', 'relay', None, 'bridge', None]),
+              patch.object(privileged, 'docker', side_effect=[OSError(), ['relay'], ['bridge']]) as docker,
+              patch.object(privileged, 'clear') as check, patch.object(privileged, 'emit'),
+              patch.object(privileged, 'inventory', return_value=[]),
+              patch.object(subprocess, 'run', return_value=Mock(returncode=1, stdout=b'', stderr=b''))):
+            self.assertFalse(privileged.reconcile(armed, 'token'))
         docker.assert_has_calls([call('rm', '-f', 'agent'), call('rm', '-f', 'relay'),
-                                 call('network', 'rm', 'bridge')], any_order=True)
+                                 call('network', 'rm', 'bridge')])
         check.assert_called_once()
 
     def test_worker_failure_removes_before_propagating(self):
-        with (tempfile.TemporaryDirectory() as tmp, patch.object(worker, 'watchdog'),
-              patch.object(worker, 'docker', side_effect=[subprocess.TimeoutExpired('create', 20),
-                                                          'planned', '']) as docker,
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(worker, 'watchdog') as guard,
+              patch.object(worker, 'docker', side_effect=subprocess.TimeoutExpired('create', 20)) as docker,
               self.assertRaises(subprocess.TimeoutExpired)):
+            guard.return_value.__enter__.return_value.arm.return_value = ['--label', 'owned']
             worker.execute(Path(tmp) / 'public', 'public', b'fake', 'planned')
-        self.assertIn('--log-driver=none', docker.call_args_list[0].args)
-        docker.assert_has_calls([call('rm', '-f', 'planned'),
-                                 call('ps', '-aq', '--filter', 'name=^/planned$')])
+        self.assertIn('--log-driver=none', docker.call_args.args)
+        self.assertEqual(docker.call_args.args[:3], ('create', '--label', 'owned'))
+        docker.assert_called_once()
+        guard.return_value.__exit__.assert_called_once()
 
 
 if __name__ == '__main__':
