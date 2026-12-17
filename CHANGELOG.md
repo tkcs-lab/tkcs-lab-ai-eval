@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Preserve bounded private worker inspection output before admission and report failed runtime requirements. Keep replay and cleanup independent of raw diagnostics. See [M1.7 validation](reports/m1-7.md).
+
 - Pin the independently reconstructed worker manifest on Docker containerd. Keep the M1.5 archive and agent unchanged. A requested reference mismatch blocks execution while allowing cleanup of a verified owned container. See [M1.6 validation](reports/m1-6.md).
 
 - Block M1 admission on running containers or unverifiable Docker inventory. Recognize both reviewed sudo authentication denials in the C locale during the expiry control.
