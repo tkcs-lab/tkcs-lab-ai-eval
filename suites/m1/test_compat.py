@@ -64,6 +64,7 @@ class HostTests(unittest.TestCase):
               patch.object(Path, 'samefile', return_value=True),
               patch.object(Path, 'read_text', side_effect=['cpu pids memory', '1', 'MemAvailable: 28000000 kB']),
               patch.object(host, 'docker', side_effect=answers) as docker,
+              patch.object(host, 'require_idle_docker') as idle,
               patch.object(host, 'storage_bound', return_value=host.RESERVE) as storage,
               patch.object(host.shutil, 'disk_usage', return_value=Mock(free=80 << 30)),
               patch.object(subprocess, 'check_output', side_effect=[
@@ -73,6 +74,7 @@ class HostTests(unittest.TestCase):
               patch.object(m1, 'run', side_effect=AssertionError)):
             m1.main()
         self.assertEqual([x.args[0] for x in docker.call_args_list], ['context', 'info', 'image', 'image', 'ps', 'network'])
+        idle.assert_called_once_with()
         probe.assert_called_once_with()
         for invocation in run.call_args_list:
             argv = invocation.args[0]

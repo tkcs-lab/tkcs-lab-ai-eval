@@ -63,6 +63,8 @@ PROGRAMS = {
     'tracer': START + "print('sleeping', flush=True)\ntime.sleep(18)",
 }
 FAULTS = ('interrupt', 'partial', 'expiry')
+AUTH_DENIALS = (b'sudo: a password is required\n',
+                b'sudo: interactive authentication is required\n')
 
 
 class Injected(Exception):
@@ -81,11 +83,12 @@ def inject(kind):
     need(kind == 'expiry', 'unknown cleanup fault')
     # Invalidate only the foreground operator timestamp. No background
     # renewal, sudoers change, password handling or second cleanup login.
-    subprocess.run(['/usr/bin/sudo', '-k'], check=True, timeout=5)
+    env = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
+    subprocess.run(['/usr/bin/sudo', '-k'], check=True, timeout=5, stdin=subprocess.DEVNULL, env=env)
     result = subprocess.run([*DOCKER, 'ps', '-q'], capture_output=True, timeout=5,
-                            stdin=subprocess.DEVNULL)
-    need(result.returncode == 1 and not result.stdout
-         and result.stderr == b'sudo: a password is required\n', 'expiry unconfirmed')
+                            stdin=subprocess.DEVNULL, env=env)
+    need(result.returncode == 1 and result.stdout == b'' and result.stderr in AUTH_DENIALS,
+         'expiry unconfirmed')
     raise Injected('authentication-expired')
 
 

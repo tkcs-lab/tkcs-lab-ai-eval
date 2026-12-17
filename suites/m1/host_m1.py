@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from cleanup_m1 import probe, WORKER_IMAGE
+from cleanup_m1 import probe, require_idle_docker, WORKER_IMAGE
 from dell_mock import IMAGE
 from deadline_m1 import PYTHON, family
 import loop_m1 as loop
@@ -268,6 +268,7 @@ def preflight(path, completed=0):
     check('endpoint-env', lambda: need(not (os.getenv('DOCKER_HOST') or os.getenv('DOCKER_CONTEXT')),
                                        'remove Docker endpoint overrides'))
     check('socket', local_endpoint, 'endpoint-env', 'docker', 'sudo')
+    check('docker-idle', require_idle_docker, 'socket')
     check('daemon', lambda: json.loads(docker('info', '--format', '{{json .}}')), 'socket')
     info = passed.get('daemon')
     check('docker-version', lambda: need(info['ServerVersion'], 'missing Docker server version'), 'daemon')

@@ -81,6 +81,7 @@ class Protocol(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.receipt = self.root / 'cleanup'
         self.scenario = 'normal'
+        self.idle = self.enterContext(patch.object(client, 'require_idle_docker'))
         self.launch = self.enterContext(patch.object(client, 'launch', side_effect=lambda *args:
                                                     synthetic(*args, self.scenario)))
 
@@ -99,6 +100,7 @@ class Protocol(unittest.TestCase):
         with client.watchdog(NETWORK, self.root) as guard:
             for i, (_, name) in enumerate(helper.plan(NETWORK), 1):
                 self.create(guard, name, str(i) * 64)
+        self.idle.assert_called_once_with()
         data = self.receipt.read_bytes()
         labels = {helper.LABEL: guard.token}
         objects = [dict(Name=NETWORK, Id='1'*64, Labels=labels),

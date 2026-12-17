@@ -236,13 +236,14 @@ class DockerSecurityTests(unittest.TestCase):
               patch.object(Path, 'samefile', return_value=True), patch.object(Path, 'is_socket', return_value=True),
               patch.object(Path, 'read_text', side_effect=['cpu memory pids', '1', 'MemAvailable: 28311552 kB']),
               patch.object(host, 'docker', side_effect=answers), patch.object(host, 'probe'),
+              patch.object(host, 'require_idle_docker'),
               patch.object(host, 'storage_bound', return_value=host.RESERVE),
               patch.object(host.shutil, 'disk_usage', return_value=Mock(free=80 << 30)),
               patch.object(host, 'output', side_effect=['revision', '', 'strace -- version 6.19',
                                                         'timeout (uutils coreutils) 0.10.0', '20971520 4096'])):
             self.assertEqual(host.preflight(Path(tmp).resolve()), (host.RESERVE, 'isolated'))
         behavior.assert_called_once_with('isolated')
-        for label in ('cleanup-supervisor', 'name=apparmor', 'name=seccomp,profile=builtin', 'name=cgroupns'):
+        for label in ('docker-idle', 'cleanup-supervisor', 'name=apparmor', 'name=seccomp,profile=builtin', 'name=cgroupns'):
             self.assertIn('PASS ' + label, out.getvalue().splitlines())
 
     def test_missing_or_malformed_apparmor(self):
@@ -294,11 +295,12 @@ class AdmissionTests(unittest.TestCase):
         with (patch.object(host.shutil, 'which', return_value='/usr/bin/timeout'),
               patch.object(host, 'output', side_effect=OSError), patch.object(host, 'no_tracers'),
               patch.object(host, 'local_endpoint'), patch.object(host, 'probe', return_value=b'old'),
+              patch.object(host, 'require_idle_docker', side_effect=OSError),
               patch.object(host, 'docker', side_effect=[OSError(), '[]', '[]', 'old', 'old']),
               patch.object(host, 'storage_bound', side_effect=ValueError('unbounded')),
               self.assertRaises(ValueError)):
             host.preflight(self.base)
-        for row in ('BLOCKED daemon', 'BLOCKED pinned-image', 'BLOCKED residual-containers',
+        for row in ('BLOCKED docker-idle', 'BLOCKED daemon', 'BLOCKED pinned-image', 'BLOCKED residual-containers',
                     'BLOCKED residual-networks', 'BLOCKED evidence-bound', 'NOT_CHECKED_DEPENDENCY logging'):
             self.assertIn(row, self.out.getvalue())
 

@@ -166,6 +166,7 @@ class Runtime(unittest.TestCase):
 
         self.enterContext(patch.object(worker, 'docker', side_effect=docker))
         self.enterContext(patch.object(cleanup, 'launch', side_effect=synthetic))
+        self.enterContext(patch.object(cleanup, 'require_idle_docker'))
         return folder, name
 
     def test_missing_library_preserves_abort_and_emergency_removal(self):
@@ -198,6 +199,79 @@ class Runtime(unittest.TestCase):
             receipt.write_bytes(receipt.read_bytes().replace(b'REMOVED', b'WRONG'))
             with self.assertRaises(ValueError):
                 worker.check_run(folder, kind, None)
+
+    def test_idle_running_inventory_only(self):
+        # A stopped unrelated container would be returned by ps -a.
+        def inventory(argv, **kwargs):
+            self.assertEqual(argv, [*trace.DOCKER, 'ps', '-q'])
+            self.assertIs(kwargs['stdin'], subprocess.DEVNULL)
+            return subprocess.CompletedProcess(argv, 0, b'', b'')
+
+        with patch.object(subprocess, 'run', side_effect=inventory) as query:
+            host.require_idle_docker()
+        query.assert_called_once()
+
+    def test_idle_blocks_running_or_failed_inspection(self):
+        for rc, out, err in [(0, b'0123456789ab\n', b''), (1, b'', b''), (0, b'', b'warning\n'),
+                             (1, b'', b'Cannot connect to the Docker daemon\n')]:
+            with (self.subTest(rc=rc, out=out, err=err),
+                  patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], rc, out, err)),
+                  self.assertRaises(trace.Blocked)):
+                host.require_idle_docker()
+        with (patch.object(subprocess, 'run', side_effect=subprocess.TimeoutExpired('docker', 20)),
+              self.assertRaises(subprocess.TimeoutExpired)):
+            host.require_idle_docker()
+
+    def test_busy_before_creation_never_arms(self):
+        folder = self.base / 'dependency'
+        busy = subprocess.CompletedProcess([], 0, b'0123456789ab\n', b'')
+        with (patch.object(cleanup, 'launch', side_effect=synthetic),
+              patch.object(subprocess, 'run', return_value=busy) as query,
+              patch.object(worker, 'docker') as create, self.assertRaises(trace.Blocked)):
+            worker.execute(folder, 'dependency', None, 'm1-' + 'a'*32 + '-dependency')
+        query.assert_called_once()
+        create.assert_not_called()
+        receipt = (folder / 'cleanup').read_text()
+        self.assertIn('READY ', receipt)
+        self.assertNotIn('ARMED ', receipt)
+        self.assertNotIn('REMOVED ', receipt)
+
+    def test_expiry_reviewed_diagnostics(self):
+        for denial in (b'sudo: a password is required\n', b'sudo: interactive authentication is required\n'):
+            result = subprocess.CompletedProcess([], 1, b'', denial)
+            with (self.subTest(denial=denial), patch.object(subprocess, 'run', side_effect=[None, result]) as run,
+                  self.assertRaisesRegex(diagnostics.Injected, 'authentication-expired')):
+                diagnostics.inject('expiry')
+            invalidate, probe = run.call_args_list
+            self.assertEqual(invalidate.args[0], ['/usr/bin/sudo', '-k'])
+            self.assertTrue(invalidate.kwargs['check'])
+            self.assertEqual(probe.args[0], [*trace.DOCKER, 'ps', '-q'])
+            for call in (invalidate, probe):
+                self.assertEqual(call.kwargs['env']['LC_ALL'], 'C')
+                self.assertIs(call.kwargs['stdin'], subprocess.DEVNULL)
+
+    def test_expiry_rejects_other_errors_and_mixed_output(self):
+        denial = b'sudo: interactive authentication is required\n'
+        errors = [b'docker: unknown command\n', b'permission denied accessing Docker socket\n',
+                  b'Cannot connect to the Docker daemon at unix:///var/run/docker.sock\n',
+                  b'sudo: unable to execute /usr/bin/docker: Permission denied\n',
+                  b'sudo: user is not allowed to execute this command\n',
+                  b'', denial.rstrip(), denial + b'other error\n', b'warning\n' + denial]
+        for rc, out, err in [(1, b'', e) for e in errors] + [(0, b'', denial), (2, b'', denial),
+                                                            (1, b'container\n', denial)]:
+            result = subprocess.CompletedProcess([], rc, out, err)
+            with (self.subTest(rc=rc, out=out, err=err), patch.object(subprocess, 'run', side_effect=[None, result]),
+                  self.assertRaises(trace.Blocked)):
+                diagnostics.inject('expiry')
+
+    def test_expiry_execution_failure(self):
+        with (patch.object(subprocess, 'run', side_effect=subprocess.CalledProcessError(1, 'sudo')) as run,
+              self.assertRaises(subprocess.CalledProcessError)):
+            diagnostics.inject('expiry')
+        run.assert_called_once()
+        for error in (FileNotFoundError(), subprocess.TimeoutExpired('sudo', 5)):
+            with (patch.object(subprocess, 'run', side_effect=[None, error]), self.assertRaises(type(error))):
+                diagnostics.inject('expiry')
 
     def test_expiry_requires_positive_denial(self):
         for rc, err in [(0, b''), (1, b'other error')]:
