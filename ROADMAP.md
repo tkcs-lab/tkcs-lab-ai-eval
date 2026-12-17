@@ -1,9 +1,9 @@
 # Personal OpenCode decisions
 
-Local-B-1 comparison executed on Dell and Studio. See [December 17 closeout](reports/local-B-1-closeout-2026-12-17.md). Provisional choice: Qwen3.8 27B Q4_K_M; Q8 optional. Formal failures retained, correct diagnostic findings separate. Gateway cross-check and private raw retention outstanding.
+Local-B-1 comparison executed on Dell and Studio. See [December 17 closeout](reports/local-B-1-closeout-2026-12-17.md). Provisional choice: Qwen3.8 27B Q4_K_M on resource efficiency; Q8 retained inactive, no automatic fallback. Formal failures retained, correct diagnostic findings separate. Private raw retention and cleanup confirmed by owner; gateway cross-check remains incomplete. See [reproduction prerequisites](runbooks/reproduction.md).
 
-1. Retain all original results and available existing gateway observations privately; restore temporary evaluation access after retention.
-2. Actual implementation using existing TKCS/TLD agent and skills in an independent repository copy, with trusted independent verification. One focused configuration correction if warranted.
+1. Completed: private raw retention and evaluation access cleanup. Retain available gateway observations privately without rerunning; review effective personal configuration at next startup.
+2. Actual implementation using existing TKCS/TLD agent and skills in an independent repository copy, with trusted independent verification. Require reported actions and test results to match actual events, scope/stop compliance and acceptable useful work per hour. One focused configuration correction if warranted; reconsider the primary local model if practical latency or reliability is inadequate.
 3. Test realistic 32K context and compaction; retain 64K for large tasks if useful.
 4. Test single versus two simultaneous Q4 sessions, including memory, throughput, cancellation and isolation; decide parallel versus queued work. Begin real hobby work. Cloud planning and independent review remain available.
 
