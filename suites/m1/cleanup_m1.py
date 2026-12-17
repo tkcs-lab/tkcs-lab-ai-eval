@@ -7,10 +7,11 @@ import subprocess
 import time
 
 from cleanup_supervisor import LABEL, IMAGE, WORKER_IMAGE, plan
+from image.identity import MEDIA
 from trace_m1 import DOCKER, need, sha
 
 PROGRAM = Path(__file__).with_name('cleanup_supervisor.py')
-DIGEST = 'fb966d04e578b2a89af3aa7e205ce43f7823013d4f4ac4d3d4c4fb2a9afa1713'
+DIGEST = '32c7794d0e386b4085d3a2d7956f248badd9da678d27702951f6ed1a86f53a4c'
 
 
 def require_idle_docker():
@@ -31,6 +32,17 @@ def launch(name, receipt):
         cwd='/', env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
 
 
+def worker_descriptor(desc):
+    return (isinstance(desc, dict) and desc.get('digest') == WORKER_IMAGE
+            and desc.get('mediaType') == MEDIA and type(desc.get('size')) is int
+            and desc['size'] == 423)
+
+
+def worker_identity(obj):
+    return (obj['Image'] == WORKER_IMAGE and obj['Config']['Image'] == WORKER_IMAGE
+            and worker_descriptor(obj.get('ImageManifestDescriptor')))
+
+
 def validate(data, name, objects):
     """Match the entire transcript against independent creation/inspect data."""
     items = plan(name)
@@ -43,7 +55,7 @@ def validate(data, name, objects):
              and labels[LABEL] == token,
              'cleanup ownership mismatch')
         if not network:
-            need(obj['Image'] == (WORKER_IMAGE if resource.startswith('m1-') else IMAGE),
+            need(worker_identity(obj) if resource.startswith('m1-') else obj['Image'] == IMAGE,
                  'wrong cleanup image')
         ids[resource] = obj['Id']
     transcript(data, token, ids)

@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 import m1
+from test_identity import descriptor
 import cleanup_m1 as cleanup
 import cleanup_supervisor as privileged
 import host_m1 as host
@@ -57,7 +58,7 @@ class HostTests(unittest.TestCase):
                    json.dumps([dict(Id=host.IMAGE, Architecture='amd64', Os='linux', Config={})]), json.dumps([dict(
                        Id=host.WORKER_IMAGE, Architecture='amd64', Os='linux',
                        Config=dict(User='10001:10001', Env=['PATH=/usr/bin'], Entrypoint=['/usr/bin/python3.13']),
-                       RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))]), '', '']
+                       Descriptor=descriptor(), RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))]), '', '']
         with (patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
               patch.object(host, 'no_tracers'), patch.object(Path, 'is_socket', return_value=True),
               patch.object(host, 'proc_access'), patch.object(host, 'behavior'), patch.object(host, 'probe') as probe,

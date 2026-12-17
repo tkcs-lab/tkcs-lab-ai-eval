@@ -4,7 +4,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from cleanup_m1 import watchdog
+from cleanup_m1 import watchdog, worker_identity
 from cleanup_supervisor import LABEL, WORKER_IMAGE
 from runtime_m1 import OBSERVE, validate_runtime
 from diagnostics_m1 import FAULTS, PROGRAMS, Injected, check_diagnostic, inject
@@ -109,7 +109,7 @@ def validate_outer(info, running=False):
 def validate_inspect(info, source, kind='public'):
     validate_outer(info)
     h, c = info['HostConfig'], info['Config']
-    need(info['Image'] == WORKER_IMAGE and c['Image'] == WORKER_IMAGE
+    need(worker_identity(info)
          and c['Env'] == ['PATH=/usr/bin'] and not c.get('Healthcheck')
          and not c['Tty'] and c['WorkingDir'] == '/workspace'
          and c['Hostname'] == info['Id'][:12] and c['User'] == '10001:10001'
@@ -216,7 +216,7 @@ def emergency(folder, record):
     token = info['Config']['Labels'][LABEL]
     identifier = info['Id']
     if not (re.fullmatch('[a-f0-9]{64}', token) and re.fullmatch('[a-f0-9]{64}', identifier)
-            and info['Image'] == WORKER_IMAGE and info['Name'] == '/' + name):
+            and worker_identity(info) and info['Name'] == '/' + name):
         return False
     bound = '' if record.get('fault') == 'created-unbound' else f'BOUND {identifier}\n'
     return (folder / 'cleanup').read_text() == (

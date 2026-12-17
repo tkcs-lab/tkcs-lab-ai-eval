@@ -53,7 +53,7 @@ def docker(*args):
         if args[0] == 'network':
             return [f'{identifier} {resource} {token} bridge true']
         image = WORKER_IMAGE if resource.startswith('m1-') else IMAGE
-        return [f'{identifier} /{resource} {token} {image}']
+        return [f'{identifier} /{resource} {token} {image}' + (' worker:normalized' if '{{.Config.Image}}' in args[3] else '')]
     require(args[:-1] in [('network','rm'), ('rm','-f')])
     if scenario == 'failure':
         raise OSError

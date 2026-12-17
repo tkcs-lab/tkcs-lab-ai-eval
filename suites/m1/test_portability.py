@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import m1
+from test_identity import descriptor
 import deadline_m1 as deadline
 import host_m1 as host
 import loop_m1 as loop
@@ -228,7 +229,7 @@ class DockerSecurityTests(unittest.TestCase):
         answers = ['unix:///var/run/docker.sock', json.dumps(info), json.dumps([image]), json.dumps([dict(
                        Id=host.WORKER_IMAGE, Architecture='amd64', Os='linux',
                        Config=dict(User='10001:10001', Env=['PATH=/usr/bin'], Entrypoint=['/usr/bin/python3.13']),
-                       RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))]), '', '']
+                       Descriptor=descriptor(), RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))]), '', '']
         with (tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out,
               patch.dict(os.environ, {}, clear=True), patch.object(host.shutil, 'which', return_value=True),
               patch.object(host, 'no_tracers'), patch.object(host, 'proc_access'),

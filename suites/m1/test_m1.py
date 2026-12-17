@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import m1
+from test_identity import descriptor
 import trace_m1 as t
 import worker_m1 as w
 from fixture_gate import evaluate
@@ -30,7 +31,7 @@ RUNTIME = dict(clean=True, pid=1, uid=10001, gid=10001, apparmor='docker-default
 
 
 def inspect():
-    return dict(Id=ID, Image=w.WORKER_IMAGE, AppArmorProfile='',
+    return dict(Id=ID, Image=w.WORKER_IMAGE, ImageManifestDescriptor=descriptor(), AppArmorProfile='',
                 Config=dict(User='10001:10001', Entrypoint=['/usr/bin/python3.13'],
                             Image=w.WORKER_IMAGE, Tty=False, WorkingDir='/workspace',
                             Env=['PATH=/usr/bin'], Hostname=ID[:12],

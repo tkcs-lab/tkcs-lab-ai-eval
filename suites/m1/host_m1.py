@@ -9,7 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from cleanup_m1 import probe, require_idle_docker, WORKER_IMAGE
+from cleanup_m1 import probe, require_idle_docker, worker_descriptor, WORKER_IMAGE
+from image.identity import DIFF
 from dell_mock import IMAGE
 from deadline_m1 import PYTHON, family
 import loop_m1 as loop
@@ -40,16 +41,18 @@ def version_policy(version, debug, tracer):
 
 def inspect_image(raw, expected=IMAGE):
     image, = json.loads(raw)
-    need(image['Id'] == expected and image['Architecture'] == 'amd64'
+    need(expected in (IMAGE, WORKER_IMAGE) and image['Id'] == expected and image['Architecture'] == 'amd64'
          and image['Os'] == 'linux', 'unexpected image or platform')
     config = image['Config']
     need(isinstance(config, dict) and config.get('Volumes') in (None, {}),
          'unexpected image volumes or invalid Config')
     if expected == WORKER_IMAGE:
-        need(expected != IMAGE and config['User'] == '10001:10001'
+        need(expected != IMAGE and worker_descriptor(image.get('Descriptor'))
+             and image.get('RepoTags') in (None, []) and image.get('RepoDigests') in (None, [])
+             and config['User'] == '10001:10001'
              and config['Env'] == ['PATH=/usr/bin'] and config['Entrypoint'] == ['/usr/bin/python3.13']
              and not config.get('Cmd') and not config.get('Healthcheck')
-             and image['RootFS']['Layers'] == ['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f'],
+             and image['RootFS']['Layers'] == [DIFF],
              'unreviewed worker runtime')
 
 

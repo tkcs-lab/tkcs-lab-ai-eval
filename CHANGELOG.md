@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pin the independently reconstructed worker manifest on Docker containerd. Keep the M1.5 archive and agent unchanged. A requested reference mismatch blocks execution while allowing cleanup of a verified owned container. See [M1.6 validation](reports/m1-6.md).
+
 - Block M1 admission on running containers or unverifiable Docker inventory. Recognize both reviewed sudo authentication denials in the C locale during the expiry control.
 
 - Separate the M1 verification image from OpenCode. Check attachment identity, effective isolation and emergency removal. Gate dependency, worker, enforcement and recovery phases independently. [M1.5 validation](reports/m1-5.md) retains the prior abort. Target qualification remains open.
