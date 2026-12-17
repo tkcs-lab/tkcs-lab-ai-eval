@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Separate the M1 verification image from OpenCode. Check attachment identity, effective isolation and emergency removal. Gate dependency, worker, enforcement and recovery phases independently. [M1.5 validation](reports/m1-5.md) retains the prior abort. Target qualification remains open.
+
 - Accept allocated unwritten ext4 blocks in M1 loop admission. Check physical ranges, lengths and final markers for every mapping. See [M1.4](reports/m1-4.md).
 
 - Arm M1 cleanup in the authenticated terminal before detaching. Verify ownership and full Docker IDs, require cleanup receipts and probe the helper during preflight. Dell validation remains pending.

@@ -15,6 +15,7 @@ import time
 
 LABEL = 'org.tkcs.m1.cleanup'
 IMAGE = 'sha256:5f7468a88c9a598e736b6d4283a04d350a241020a28be416637c79811dfac08b'
+WORKER_IMAGE = 'sha256:3baf7abbaa75aa718cca0f1035e78067afe05879b8d1e18584085bf07abe531d'
 ENV = {'PATH': '/usr/bin:/bin', 'HOME': '/', 'LC_ALL': 'C', 'DOCKER_CONFIG': '/var/empty'}
 LIMIT = 420
 CREATE_WINDOW = 22
@@ -32,7 +33,8 @@ def plan(name):
     if re.fullmatch(r'tkcs-lc-step2e-[0-9a-f]{10}', name):
         return [(True, name), (False, name + '-relay'), (False, name + '-agent')]
     require(re.fullmatch(r'm1-[0-9a-f]{32}-(public|behavior|forgery|fork|ipv4|ipv6|dns|'
-                         r'protected|oracle-read|oracle-write|memory)', name))
+                         r'protected|oracle-read|oracle-write|memory|dependency|layers|oom|wall|tracer|'
+                         r'interrupt|partial|expiry)', name))
     return [(False, name)]
 
 
@@ -68,7 +70,8 @@ def identify(item, token):
         kind = 'network'
     else:
         fmt = '{{.Id}} {{.Name}} {{index .Config.Labels "' + LABEL + '"}} {{.Image}}'
-        expected = f'{identifier} /{name} {token} {IMAGE}'
+        image = WORKER_IMAGE if name.startswith('m1-') else IMAGE
+        expected = f'{identifier} /{name} {token} {image}'
         kind = 'container'
     require(docker(kind, 'inspect', '--format', fmt, identifier) == [expected])
     return identifier

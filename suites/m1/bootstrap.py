@@ -38,7 +38,7 @@ allowed = os.O_CLOEXEC | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK | 0x8000
 cmp = Comparison(2, 7, ~allowed, 0)
 if lib.seccomp_rule_add_array(ctx, 0x7fff0000, 257, 1, c.byref(cmp)):
     sys.exit(73)
-print('M1_READY', flush=True)
+ready()
 entry, data = json.loads(sys.stdin.readline())
 if lib.seccomp_load(ctx):
     sys.exit(74)
