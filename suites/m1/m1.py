@@ -1,6 +1,7 @@
 """M1 synthetic-only supervisor and evidence replay. No inference mode."""
 import argparse
-from contextlib import ExitStack
+from types import SimpleNamespace
+import secrets
 import hashlib
 import json
 import os
@@ -20,7 +21,7 @@ import replay_gate_r1
 from dell_mock import IMAGE
 from fixtures import A_FIXED
 from native_cases import BY_ID
-from cleanup_m1 import watchdog
+from cleanup_m1 import validate as validate_cleanup, watchdog
 from host_m1 import CASE_LIMIT, check_storage, preflight, private_directory
 from trace_m1 import DOCKER, capture, decode, docker, need, sha
 from worker_m1 import CHECKS, WORKER, check_run, execute, verify_final
@@ -65,6 +66,10 @@ def agent_review(root, probe):
     gate = root / 'combined'
     for role in ('agent', 'relay'):
         check_logging(json.loads((gate / (role + '-inspect.json')).read_bytes())['HostConfig']['LogConfig'])
+    net = json.loads((gate / 'planned-resources.json').read_bytes())['network']
+    validate_cleanup((root / 'cleanup').read_bytes(), net, [
+        json.loads((gate / filename).read_bytes())
+        for filename in ('network.json', 'relay-inspect.json', 'agent-inspect.json')])
     result = replay_gate_r1.replay(gate)
     status = json.loads((gate / 'status.json').read_bytes())
     info = json.loads((root / 'agent').read_bytes())
@@ -80,7 +85,6 @@ def agent_review(root, probe):
     need(births and parents[births[0]] == info['pid'] and exits[births[0]] == 17,
          'short-child heartbeat missing')
     relay = json.loads((gate / 'relay-inspect.json').read_bytes())
-    net = json.loads((gate / 'planned-resources.json').read_bytes())['network']
     ip = relay['NetworkSettings']['Networks'][net]['IPAddress']
     # A descendant that outlives the root or an unaccounted standalone
     # process is not an allowed helper. Thread creation remains in the raw log.
@@ -110,7 +114,13 @@ def agent_review(root, probe):
 
 def combined(root, probe, supervisor='gnu'):
     """Reuse the pinned one-call driver. Intercept exactly its candidate launch."""
-    original = gate_dell.docker
+    original, output, randomness = gate_dell.docker, gate_dell.output, gate_dell.secrets
+    suffix = secrets.token_hex(5)
+    network = 'tkcs-lc-step2e-' + suffix
+
+    def planned_suffix(size):
+        need(size == 5, 'unexpected network plan')
+        return suffix
     # The historical driver creates read-only fixture directories for uid 10001.
     # Keep them beneath a private outer directory on the supervisor.
     import tempfile
@@ -119,45 +129,68 @@ def combined(root, probe, supervisor='gnu'):
     previous_mask = os.umask(0o022)
     argv = sys.argv
 
+    def standalone(*args):
+        if args[0] in ('inspect', 'exec', 'top', 'diff'):
+            return output(args[0], guard.identifier(args[1]), *args[2:])
+        if args[:2] == ('network', 'inspect'):
+            return output(*args[:2], guard.identifier(args[2]))
+        return output(*args)
+
     def adapter(*args, **kw):
-        if args[:2] == ('network', 'create'):
-            network = args[-1]
-            cleanup.enter_context(watchdog([network + '-agent', network + '-relay'], network))
-        if args[0] == 'run':
-            extra = LOG_FLAGS.copy()
-            if args[3].endswith('-agent'):
-                relay = args[3].removesuffix('-agent') + '-relay'
+        if args[:2] == ('network', 'create') or args[0] == 'run':
+            bridge = args[0] == 'network'
+            name = args[-1] if bridge else args[3]
+            extra = [] if bridge else LOG_FLAGS.copy()
+            if name == network + '-agent':
+                relay = guard.identifier(network + '-relay')
                 ip = docker('inspect', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', relay)
                 extra += ['--add-host', 'eval-gateway:' + ip]
-            result = original('run', *extra, *args[1:], **kw)
-            check_logging(json.loads(docker('inspect', '-f', '{{json .HostConfig.LogConfig}}', args[3])))
+            index = 2 if bridge else 1
+            kw.update(stdout=subprocess.PIPE, timeout=20)
+            result = original(*args[:index], *extra, *guard.arm(name), *args[index:], **kw)
+            identifier = result.stdout.decode('ascii').strip()
+            guard.bind(name, identifier)
+            if not bridge:
+                check_logging(json.loads(docker('inspect', '-f', '{{json .HostConfig.LogConfig}}', identifier)))
             return result
+        if args[0] == 'rm' or args[:2] == ('network', 'rm'):
+            # The frozen driver's first removal closes the whole plan before
+            # workspace disposal. Never forward a name-based deletion.
+            guard.finish()
+            return subprocess.CompletedProcess(args, 0)
+        need(args[0] in ('logs', 'exec'), 'unexpected driver operation')
+        identifier = guard.identifier(args[1])
         if args[0] != 'exec' or 'run' not in args:
-            return original(*args, **kw)
+            return original(args[0], identifier, *args[2:], **kw)
         idx = args.index('opencode')
         need(args[idx+1:idx+3] == ('run', '--standalone') and not (root / 'agent').exists(),
              'unexpected agent command')
-        cmd = [*DOCKER, 'exec', '-i', *args[1:idx], 'python3', '-I', '-B', '-c', START, *args[idx:]]
-        info = capture(root, args[1], cmd, b'release', agent=True, supervisor=supervisor)
+        cmd = [*DOCKER, 'exec', '-i', identifier, *args[2:idx], 'python3', '-I', '-B', '-c', START, *args[idx:]]
+        info = capture(root, identifier, cmd, b'release', agent=True, supervisor=supervisor)
         (root / 'agent').write_text(json.dumps(info))
         for key in ('stdout', 'stderr'):
             kw[key].write((root / key).read_text())
         return subprocess.CompletedProcess(args, info['rc'])
 
     sys.argv = ['gate_dell.py', '--probe', probe, '--out', str(root / 'combined')]
-    gate_dell.docker = adapter
+    gate_dell.docker, gate_dell.output = adapter, standalone
+    gate_dell.secrets = SimpleNamespace(token_hex=planned_suffix)
     try:
-        with ExitStack() as cleanup:
+        with watchdog(network, root) as guard:
             need(gate_dell.main() == 0, 'combined diagnostic blocked')
     finally:
         sys.argv = argv
-        gate_dell.docker = original
+        gate_dell.docker, gate_dell.output, gate_dell.secrets = original, output, randomness
         os.umask(previous_mask)
         tempfile.tempdir = previous_temp
 
 
 def review(root, case):
     if case == 'controls':
+        for key in CHECKS:
+            folder = root / key
+            info = json.loads((folder / 'record').read_bytes())['inspect']
+            validate_cleanup((folder / 'cleanup').read_bytes(), root.name + '-' + key, [info])
         final = sha(A_FIXED.encode())
         return {key: check_run(root / key, key, final) for key in CHECKS}
     need(case in BY_ID, 'unknown probe')

@@ -9,11 +9,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from cleanup_m1 import probe
 from dell_mock import IMAGE
 from deadline_m1 import PYTHON, family
 import loop_m1 as loop
 from loop_m1 import MOUNT
-from trace_m1 import (AGENT_TIMEOUT, DOCKER, WORKER_TIMEOUT, Blocked, docker, need,
+from trace_m1 import (AGENT_TIMEOUT, WORKER_TIMEOUT, Blocked, docker, need,
                       no_tracers, trace_command)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -171,7 +172,9 @@ def memory():
 
 def local_endpoint():
     endpoint = docker('context', 'inspect', '--format', '{{.Endpoints.docker.Host}}')
-    need(endpoint.startswith('unix:///') and Path(endpoint[7:]).is_socket(), 'require local Unix Docker socket')
+    need(endpoint in ('unix:///var/run/docker.sock', 'unix:///run/docker.sock')
+         and Path(endpoint[7:]).is_socket() and Path(endpoint[7:]).samefile('/var/run/docker.sock'),
+         'require cleanup supervisor Docker socket')
 
 
 def security_option(options, required):
@@ -201,13 +204,6 @@ def docker_space(info):
     need(free >= GIB + (32 << 20), 'insufficient Docker log and metadata headroom')
 
 
-def detached():
-    resources = subprocess.check_output(
-        [*DOCKER, 'ps', '-aq', '--filter', 'name=m1-', '--filter', 'name=tkcs-lc-step2e-'],
-        start_new_session=True, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=20)
-    need(not resources, 'residual M1 containers in detached session')
-
-
 def residual_workspaces(path):
     def fail(error):
         raise error
@@ -235,7 +231,7 @@ def loop_checks(report, path, required):
 def preflight(path, completed=0):
     report = Report()
     check, passed = report.check, report.passed
-    print('M1.2 read-only preflight', platform.release(), platform.python_version())
+    print('M1.3 read-only preflight', platform.release(), platform.python_version())
     check('platform', lambda: need(platform.system() == 'Linux' and platform.machine() == 'x86_64'
                                    and os.getuid() != 0 and os.geteuid() != 0, 'require non-root Linux x86_64'))
     check('python', lambda: python_policy(sys.version_info[:2], __debug__))
@@ -284,7 +280,7 @@ def preflight(path, completed=0):
     check('docker-space', lambda: docker_space(info), 'daemon')
     check('root-space', lambda: free_space(Path('/'), 2 * GIB + (32 << 20)))
     check('pinned-image', lambda: inspect_image(docker('image', 'inspect', IMAGE)), 'socket')
-    check('detached-sudo', detached, 'socket')
+    check('cleanup-supervisor', probe, 'socket', 'platform', 'python', 'checkout', 'ps')
     check('residual-containers', lambda: need(not docker('ps', '-aq', '--filter', 'name=m1-',
           '--filter', 'name=tkcs-lc-step2e-'), 'residual M1 containers'), 'socket')
     check('residual-networks', lambda: need(not docker('network', 'ls', '-q', '--filter',
