@@ -1,19 +1,12 @@
 # Personal OpenCode decisions
 
-1. After independent review and owner confirmation of the recorded pair,
-   follow [the target runbook](runbooks/local.md). Smoke, calibrate medium,
-   compare Q4 then Q8 on Task B, calibrate heavy, compare Q4 then Q8.
-2. Use observed grounding, failures, context, latency and resource pressure
-   to decide which work to keep local and which needs cloud review.
-   Consider compaction, TKCS/TLD workflows and simultaneous sessions later
-   under conditions closer to personal development.
+Local-B-1 comparison executed on Dell and Studio. See [December 17 closeout](reports/local-B-1-closeout-2026-12-17.md). Provisional choice: Qwen3.8 27B Q4_K_M; Q8 optional. Formal failures retained, correct diagnostic findings separate. Gateway cross-check and private raw retention outstanding.
 
-Stop infrastructure work here. The owner may authorize one focused
-correction based on actual target observations. Further work needs explicit
-approval and a demonstrated problem protecting resources, preserving
-evaluation integrity, executing a required evaluation or avoiding significant
-recurring cost. Preserve wrong answers and incomplete runs.
+1. Retain all original results and available existing gateway observations privately; restore temporary evaluation access after retention.
+2. Actual implementation using existing TKCS/TLD agent and skills in an independent repository copy, with trusted independent verification. One focused configuration correction if warranted.
+3. Test realistic 32K context and compaction; retain 64K for large tasks if useful.
+4. Test single versus two simultaneous Q4 sessions, including memory, throughput, cancellation and isolation; decide parallel versus queued work. Begin real hobby work. Cloud planning and independent review remain available.
 
-The [M1.9 roadmap](https://github.com/tkcs-lab/tkcs-lab-ai-eval/blob/3ae4b7434e94bd9574d7a8d33d68833d10c9e14b/ROADMAP.md)
-and all its pending gates and release plans are retired. No M1.10.
-Historical failures, partial diagnostics and classifications stand.
+Stop infrastructure work here. No new evaluation framework, model screening, mandatory qualification gates or retries for bad answers. Further work needs explicit owner approval and a demonstrated problem protecting resources, preserving evaluation integrity, executing a required evaluation or avoiding significant recurring cost. Preserve wrong answers and incomplete runs. Host migration is an independent owner decision.
+
+The [M1.9 roadmap](https://github.com/tkcs-lab/tkcs-lab-ai-eval/blob/3ae4b7434e94bd9574d7a8d33d68833d10c9e14b/ROADMAP.md) and its pending gates and release plans are retired. No M1.10. Historical failures, partial diagnostics and classifications stand.

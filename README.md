@@ -7,8 +7,8 @@ from evidence without inventing test or deployment results.
 
 The recorded 64K pair is **Qwen3.8 27B**, not the earlier Qwen3-Coder
 30B screening entry. Confirm the intended pair before inference.
-Target operation and results remain unverified. Only the owner runs live
-commands on Dell and Studio after review. No automatic retry or deployment.
+The owner executed the comparison; see [the December 17 closeout](reports/local-B-1-closeout-2026-12-17.md).
+Q4 is the provisional default. Gateway cross-check and private raw retention remain outstanding. Only the owner runs live commands. No automatic retry or deployment.
 
 - `suites/local/` runs one fresh OpenCode session and grades public Task B.
 - `suites/long-context/core/` supplies frozen fixtures, configuration primitives,
