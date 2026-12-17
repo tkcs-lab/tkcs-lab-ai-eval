@@ -1,6 +1,6 @@
 # Offline validation
 
-From root run `bash scripts/test-offline.sh`. Expected 27 core, 28 native, 33 combined, 18 M1, 18 M1.1, 26 M1.2, 19 M1.3, 4 M1.4, 24 M1.5 and 7 M1.6 tests (204 total). Loopback mock transport only. Corrected replay `suites/conformance/combined/replay_gate_r1.py` accepts the pinned version string with optional `opencode` and `v` prefixes; original script preserved. To replay a privately extracted known case, invoke that script with the case directory from a private path. Do not commit generated outputs.
+From root run `bash scripts/test-offline.sh`. Expected 27 core, 28 native, 33 combined, 18 M1, 18 M1.1, 26 M1.2, 19 M1.3, 4 M1.4, 24 M1.5, 7 M1.6 and 7 M1.7 tests (211 total). Loopback mock transport only. Corrected replay `suites/conformance/combined/replay_gate_r1.py` accepts the pinned version string with optional `opencode` and `v` prefixes; original script preserved. To replay a privately extracted known case, invoke that script with the case directory from a private path. Do not commit generated outputs.
 
 The exact r7 and older model tools are private canonical originals: use the private archive runbook. Redacted public legacy text is for review only. Target-host Docker runs require separate operator-approved mock instructions.
 
@@ -28,7 +28,7 @@ Check the staged diff and untracked paths separately. The public check reads tra
 Open one PR against main with a TLD Summary, verification counts, limitations and sensitive file changes. Check the body with `tld plan summary-check --kind pr --changed PATHS BODY`, using one changed path per line. Wait for green checks and independent review. A human merges. The default is a merge commit. Harness versions follow ROADMAP.md independently of TLD versions. No release workflow is configured. Packaging v7.14 requires separate approval after Step 3.
 
 CI runs both checks on CPython 3.12 and 3.14. The same offline script
-runs test_m1.py, test_compat.py, test_portability.py, test_cleanup.py and test_worker.py in suites/m1.
+runs test_m1.py, test_compat.py, test_portability.py, test_cleanup.py, test_worker.py and test_identity.py in suites/m1.
 Use a non-root Linux account without active sudo authentication. M1.5 uses synthetic metadata, inert child processes and a simulated daemon. The M1.2 tests include harmless subprocess
 groups with deadline and interruption controls. They use the existing
 timeout and isolated system Python without sudo. M1.3 exercises actual

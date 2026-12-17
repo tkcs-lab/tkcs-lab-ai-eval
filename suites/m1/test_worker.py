@@ -145,7 +145,7 @@ class Runtime(unittest.TestCase):
             self.assertNotIn('exec(', worker.command(kind)[-1])
         self.assertIn('seccomp_load', worker.command('public')[-1])
 
-    def setup_docker(self, kind, requested=worker.WORKER_IMAGE):
+    def setup_docker(self, kind, requested=worker.WORKER_IMAGE, render=None, status=0):
         name = 'm1-' + 'a'*32 + '-' + kind
         info = dict(inspect(), Name='/' + name, State={'Status': 'created'})
         info['Config']['Cmd'] = worker.command(kind)
@@ -164,12 +164,93 @@ class Runtime(unittest.TestCase):
             if args[:2] == ('inspect', '-f'):
                 return 'true docker-default'
             self.assertEqual(args, ('inspect', ID))
-            return json.dumps([info])
+            return render(info) if render else json.dumps([info])
+
+        def inspect_process(argv, **kwargs):
+            self.assertEqual(argv, [*worker.DOCKER, 'inspect', ID])
+            raw = worker.docker('inspect', ID).encode()
+            return subprocess.Popen([sys.executable, '-I', '-S', '-c',
+                                     f'import sys; sys.stdout.buffer.write({raw!r}); sys.exit({status})'], **kwargs)
+
+        self.enterContext(patch.object(worker, 'Popen', side_effect=inspect_process))
 
         self.enterContext(patch.object(worker, 'docker', side_effect=docker))
         self.enterContext(patch.object(cleanup, 'launch', side_effect=synthetic))
         self.enterContext(patch.object(cleanup, 'require_idle_docker'))
         return folder, name
+
+    def rejected(self, folder, name, reason, error=ValueError):
+        with (patch.object(worker, 'capture') as capture,
+              self.assertRaisesRegex(error, reason)):
+            worker.execute(folder, 'dependency', None, name)
+        capture.assert_not_called()
+        self.assertNotIn('start', [call.args[0] for call in worker.docker.call_args_list])
+        self.assertRegex((folder / 'cleanup').read_text(),
+                         rf'\AREADY [0-9a-f]{{64}}\nARMED {name}\nBOUND {ID}\nREMOVED {ID}\nBLOCKED eof\n\Z')
+        record = json.loads((folder / 'record').read_bytes())
+        self.assertFalse(record['removed'])
+        self.assertNotIn('inspect', record)
+        with self.assertRaisesRegex(ValueError, 'missing validated'):
+            worker.check_run(folder, 'dependency', None)
+        return record['failure']
+
+    def test_failed_runtime_preserves_private_raw_evidence(self):
+        def change(info):
+            info['HostConfig'].update(Runtime='other', CapDrop=[], Sysctls={'private': 'secret'})
+            del info['HostConfig']['PidMode']
+            self.raw = json.dumps([info], indent=2) + '\n'
+            return self.raw
+
+        folder, name = self.setup_docker('dependency', render=change)
+        failure = self.rejected(folder, name, 'HostConfig.Runtime expected runc, observed')
+        raw = folder / 'inspect.unvalidated'
+        self.assertEqual(raw.read_bytes(), self.raw.encode())
+        self.assertEqual(raw.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn('secret', str(failure))
+        self.assertEqual([msg.split()[0] for msg in failure['requirements']],
+                         ['HostConfig.Runtime', 'HostConfig.CapDrop', 'HostConfig.PidMode', 'HostConfig.Sysctls'])
+        self.assertIn('observed missing', failure['requirements'][2])
+
+    def test_rejected_ownership_preserves_inspection(self):
+        folder, name = self.setup_docker('dependency', render=lambda i: json.dumps([dict(i, Name='/other')]))
+        failure = self.rejected(folder, name, 'Name expected')
+        self.assertNotIn('/other', str(failure))
+        self.assertEqual(json.loads((folder / 'inspect.unvalidated').read_bytes())[0]['Name'], '/other')
+
+    def test_malformed_inspection_retained(self):
+        folder, name = self.setup_docker('dependency', render=lambda i: '[{')
+        self.rejected(folder, name, 'Expecting')
+        self.assertEqual((folder / 'inspect.unvalidated').read_bytes(), b'[{')
+
+    def test_overflow_rejects_even_parseable_prefix(self):
+        folder, name = self.setup_docker('dependency', render=lambda i: '[] ')
+        with patch.object(worker, 'INSPECT_LIMIT', 2):
+            self.rejected(folder, name, 'exceeds byte limit')
+        self.assertEqual((folder / 'inspect.unvalidated').read_bytes(), b'[]')
+
+    def test_failed_inspect_command_cannot_admit_valid_stdout(self):
+        folder, name = self.setup_docker('dependency', status=1)
+        self.rejected(folder, name, 'worker inspect failed')
+        info, = json.loads((folder / 'inspect.unvalidated').read_bytes())
+        worker.validate_inspect(info, info['Mounts'][0]['Source'], 'dependency')
+
+    def test_raw_cannot_replace_validated_inspect_on_replay(self):
+        folder, name = self.setup_docker('partial')
+        self.assertEqual(worker.execute(folder, 'partial', None, name), 'EMERGENCY_REMOVED')
+        record = json.loads((folder / 'record').read_bytes())
+        self.assertEqual(json.loads((folder / 'inspect.unvalidated').read_bytes()), [record.pop('inspect')])
+        (folder / 'record').write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, 'missing validated'):
+            worker.check_run(folder, 'partial', None)
+
+    def test_inspection_write_failure_blocks_start(self):
+        folder, name = self.setup_docker('dependency')
+        def occupied(*args):
+            (folder / 'inspect.unvalidated').write_bytes(b'existing')
+            return ID
+        worker.docker.side_effect = occupied
+        self.rejected(folder, name, 'File exists', FileExistsError)
+        self.assertEqual((folder / 'inspect.unvalidated').read_bytes(), b'existing')
 
     def test_reference_mismatch_blocks_start_but_allows_removal(self):
         folder, name = self.setup_docker('public', requested='worker:normalized')
