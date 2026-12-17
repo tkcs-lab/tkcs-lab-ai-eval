@@ -1,12 +1,14 @@
 # Owner runbook • Task B on Dell and Studio
 
 Use an independently reviewed checkout on Dell, private Bash terminal,
-local Docker Engine with ordinary non-root CLI access, Git, Python 3.12,
-findmnt, sudo for a temporary mount and existing SSH access to Studio.
-Do not start the personal OpenCode stack, pull images or download models.
-Run blocks in order in the same shell. Stop on errors, unexpected access
-or mismatched identities. Cleanup is at the end. Nothing here has been
-verified against your live hosts.
+local Docker Engine, Git, Python 3.12, findmnt, sudo for a temporary mount
+and existing SSH access to Studio. See [reproduction prerequisites](reproduction.md)
+for fresh-host restoration. Do not start the personal OpenCode stack, pull
+images or download models during the test. Run blocks in order in the same
+shell. Stop on errors, unexpected access or mismatched identities. Cleanup
+is at the end. Owner executed Local-B-1 with the adaptations documented
+below; these revised blocks have not been executed end to end. This is a
+repeat procedure, not authorization to run again.
 
 ## 1. Confirm identity before starting
 
@@ -19,10 +21,32 @@ intended tags and digests before any inference.
 
 From the repo root supply your SSH alias, Studio LAN IPv4, Dell LAN IPv4
 and existing Bifrost container name. Use only a trusted local network.
-The examples assume the Ollama app on Studio and an existing stopped
-Bifrost container with its original Studio connection. If managed by
-another supervisor, use its normal start/stop commands for just that service.
-Record what was running so you restore only what you changed.
+Use the existing native Ollama LaunchAgent (or the actual installed
+supervisor) and existing Bifrost container with its original Studio connection.
+Record what was running so you restore only what you changed. Use the actual
+Studio LAN bind, not loopback unless the service really listens there.
+
+The runner invokes `docker` directly as the ordinary user. If direct CLI
+access fails and the owner already has sudo access, use a temporary private
+wrapper instead of changing group membership or Docker socket permissions.
+In the original evaluation terminal, before the next block:
+
+```bash
+# Only if ordinary docker info fails; never run the Python runner as root.
+sudo -v
+ORIGINAL_PATH=$PATH
+EVAL_BIN=$(mktemp -d "$HOME/.local-eval-bin.XXXXXXXX")
+printf '#!/bin/sh\nexec /usr/bin/sudo -n /usr/bin/docker "$@"\n' > "$EVAL_BIN/docker"
+chmod 700 "$EVAL_BIN/docker"
+export PATH="$EVAL_BIN:$PATH"
+# Refresh this terminal's existing sudo authorization, not a global policy.
+(while sleep 60; do sudo -n -v || exit; done) &
+SUDO_KEEPALIVE_PID=$!
+docker info >/dev/null
+```
+
+Keep this shell private and attended; stop if authentication expires.
+The wrapper and keepalive are removed in section 7.
 
 ```bash
 set -eu -o pipefail
@@ -41,7 +65,8 @@ python3 scripts/check-public.py
 bash scripts/test-offline.sh
 docker version
 docker info --format '{{json .SecurityOptions}}'
-docker image inspect "$IMAGE" --format '{{.Id}} {{json .Config.Volumes}}'
+test "$(docker image inspect "$IMAGE" --format '{{.Id}}')" = "$IMAGE"
+docker image inspect "$IMAGE" --format '{{json .Config}}' | python3 -c 'import json,sys; print("Declared volumes:",json.load(sys.stdin).get("Volumes"))'
 docker image inspect "$IMAGE" --format '{{json .Config.Env}}' | python3 -c 'import json,sys; print([s.split("=")[0] for s in json.load(sys.stdin)])'
 docker run --rm --pull=never --init --network none --tmpfs "/home/coder:size=128m,uid=$(id -u),gid=$(id -g)" --read-only --cap-drop ALL \
   --security-opt no-new-privileges --user "$(id -u):$(id -g)" --memory 1g \
@@ -63,15 +88,18 @@ versions. Confirm gateway prerequisites below before exposing the route.
 
 ## 2. Start only inference and check the physical models
 
-If stopped, start the existing Studio app with its established LAN and
-local-only settings. Confirm cloud disabled, one loaded model, parallelism
+If stopped, start the existing Studio service using its normal supervisor
+with established LAN and local-only settings. On the evaluated Studio the
+user service was `name.tkcs.ollama`; inspect it as the worker user and start
+only if necessary using the owner's platform runbook. Confirm cloud disabled, one loaded model, parallelism
 one, flash attention on, q8_0 KV, no other clients, no context overrides.
 Keep Studio firewalled to trusted clients.
 
 ```bash
-ssh "$MAC" 'open -a Ollama'
-ssh "$MAC" 'curl -fsS http://127.0.0.1:11434/api/version' | tee "$OUT/ollama-version"
-ssh "$MAC" 'curl -fsS http://127.0.0.1:11434/api/tags' | python3 -c '
+ssh "$MAC" 'launchctl print "gui/$(id -u)/name.tkcs.ollama" | grep -E "state =|OLLAMA_(HOST|NUM_PARALLEL|MAX_LOADED_MODELS|CONTEXT_LENGTH|FLASH_ATTENTION|KV_CACHE_TYPE|KEEP_ALIVE|NO_CLOUD)"' > "$OUT/ollama-service"
+# If a different supervisor is used, record equivalent effective settings.
+ssh "$MAC" "curl -fsS http://$STUDIO_IP:11434/api/version" | tee "$OUT/ollama-version"
+ssh "$MAC" "curl -fsS http://$STUDIO_IP:11434/api/tags" | python3 -c '
 import json,sys
 sys.path.insert(0,"suites/long-context/core")
 from lc_policy import MODELS
@@ -84,7 +112,7 @@ for k,(name,d) in MODELS.items():
         sys.exit("identity mismatch")
 ' | tee "$OUT/tags"
 for tag in qwen3.8:eval64k qwen3.8:eval-q8-64k; do
-  ssh "$MAC" "curl -fsS http://127.0.0.1:11434/api/show -d '{\"model\":\"$tag\"}'" |
+  ssh "$MAC" "curl -fsS http://$STUDIO_IP:11434/api/show -d '{\"model\":\"$tag\"}'" |
     python3 -c 'import json,sys; print(json.load(sys.stdin).get("parameters"))'
 done | tee "$OUT/parameters"
 docker start "$EVAL_GATEWAY"
@@ -158,7 +186,13 @@ printf '\n'
 Only Bifrost should be present. Validate denials before any agent launch.
 The probes use nonexistent model names and no real cloud credentials.
 Check Bifrost logs for policy denials **before dispatch**, including for
-the cloud provider. A network error or unknown model is insufficient.
+any configured cloud provider. A network error or unknown model is
+insufficient. In the actual run an unconfigured OpenAI provider returned
+400 with a provider-configuration-not-found message. This establishes only
+provider absence, not virtual-key denial. The conditional exception below
+is allowed only after the owner independently confirms there are no other
+cloud routes, fallback, relay or endpoint overrides; otherwise stop. Do not
+relax authentication checks for any configured provider.
 
 ```bash
 printf '%s\n' "$VK" | docker run --rm -i --pull=never --init --read-only \
@@ -181,9 +215,13 @@ for model,auth in [(None,False),(None,True),("ollama/qwen3.8:eval64k",False),
         payload=dict(model=model,messages=[dict(role="user",content="OK")],max_tokens=1)
         c.request("POST","/v1/chat/completions",json.dumps(payload),headers)
     else: c.request("GET","/api/governance/virtual-keys",headers=headers)
-    status=c.getresponse().status
+    response=c.getresponse()
+    status=response.status
+    body=response.read(65536).decode("utf-8",errors="replace")
     print(model,auth,status)
-    if status not in (401,403): sys.exit("policy not confirmed")
+    if status==400 and model=="openai/invalid-eval-denial" and auth and "failed to get config for provider openai: not found" in body:
+        print("Provider absent only: owner must independently confirm no other cloud routes or overrides")
+    elif status not in (401,403): sys.exit("policy not confirmed")
     c.close()
 ' "$DELL_IP" "$STUDIO_IP" | tee "$OUT/denials"
 ```
@@ -198,7 +236,7 @@ and events as sensitive. No production credentials. Use the same shell.
 
 ```bash
 studio_sample() {
-  ssh "$MAC" 'date -u; sysctl vm.swapusage; vm_stat; pmset -g therm; curl -fsS http://127.0.0.1:11434/api/ps'
+  ssh "$MAC" "date -u; sysctl vm.swapusage; vm_stat; pmset -g therm; curl -fsS http://$STUDIO_IP:11434/api/ps"
 }
 local_case() {
   local id=$1 rc=0
@@ -245,10 +283,16 @@ record_case() {
   printf 'observed_initial_tokens=%s\nnotes=%s\n' "${tokens:-unknown}" "$notes" > "$OUT/$id/observations.txt"
 }
 M=100
-H=210
+H=335  # historical heavy calibration count; adjust only before freeze
 local_case cal-M calibrate q4 M --records "$M"
 record_case cal-M
 ```
+
+Historical execution used M=160 and H=335 after unscored calibration.
+For historical prompt reproduction use those counts; do not infer the token
+bands from counts alone. For a new prospective comparison calibrate before
+freezing, as below. The calibration instruction was ignored in all three
+actual runs; treat them as unscored, not evidence of an obedient probe.
 
 Target 20,000–24,000. If outside, change only archive count *before*
 the pair. Example for a short prompt, adjust to measured need. Skip
@@ -256,14 +300,18 @@ if in range. Calibration prepends a short instruction to avoid solving
 the task. Inspect actual prompt delivery including the late contract.
 
 ```bash
-M=130
+M=160
 local_case cal-M2 calibrate q4 M --records "$M"
 record_case cal-M2
 ```
 
 Freeze count, revision, common sampling and gateway policy, idle hosts,
-same model residency conditions (e.g. wait for idle unload before each),
-8,192 requested output cap, automatic compaction off and 3,600 seconds
+same model residency conditions (e.g. wait for idle unload before each;
+verify /api/ps). To unload an idle evaluation tag manually, use the actual
+endpoint and absolute binary path, e.g.
+`ssh "$MAC" "OLLAMA_HOST=http://$STUDIO_IP:11434 /opt/homebrew/bin/ollama stop qwen3.8:eval64k"`.
+Do not stop an active request. Retain the downloaded model artifacts.
+Keep the 8,192 requested output cap, automatic compaction off and 3,600 seconds
 per session. Check /api/ps and record memory/swap and thermal limits
 during long requests too if available. Keep all results even if wrong.
 
@@ -281,7 +329,7 @@ record_case cal-H
 ```
 
 Target 42,000–45,000. If needed, adjust H and repeat **calibration
-only** using a new ID as for medium. Then freeze heavy.
+only** using a new ID as for medium (the actual run used H=335). Then freeze heavy.
 
 ```bash
 readonly H
@@ -310,35 +358,51 @@ files on the host.
 ## 7. Cleanup and restore
 
 If an error exits Bash, open a fresh shell. On interruption recover names with `docker ps -a`, `docker network inspect
-tkcs-task-b` and `findmnt -t tmpfs`. Reset the variables for this session
-if necessary. Inspect any remaining task container and remove only its
-exact name with `docker rm -f NAME`. Revoke the temporary virtual key in
-the Bifrost UI. Leave unrelated networks and personal volumes alone.
+tkcs-task-b` and `findmnt -t tmpfs` (use sudo explicitly in a fresh shell
+if necessary). Reset variables to inspected exact names. Inspect any
+remaining task container and remove only its exact name with `docker rm -f NAME`.
+Retain private evidence (see reproduction.md) and revoke the temporary
+virtual key in the Bifrost UI. Leave unrelated networks, mounts, models
+and personal volumes alone.
 
 ```bash
 unset VK
+# Check that the selected gateway is the only remaining network member.
+docker network inspect "$NET" --format '{{json .Containers}}'
+test "$(docker network inspect "$NET" --format '{{range .Containers}}{{println .Name}}{{end}}')" = "$EVAL_GATEWAY"
 docker network disconnect "$NET" "$EVAL_GATEWAY"
 docker network rm "$NET"
+# Stop on unexpected contents; do not discard evidence.
+test "$(findmnt -n -M "$EVAL_TMP" -o FSTYPE)" = tmpfs
+test -z "$(sudo find "$EVAL_TMP" -mindepth 1 -print -quit)"
 sudo umount "$EVAL_TMP"
 rmdir "$EVAL_TMP"
 docker ps -a --filter name=tkcs-task-b
 printf 'Private results retained at %s\n' "$OUT"
 ```
 
-Only for the dedicated fallback, remove its temporary state.
+Only for the dedicated fallback, remove its temporary state after cleanup.
+Do not execute the shared-gateway stop/inspect block for this removed container.
 
 ```bash
 docker rm -fv tkcs-eval-bifrost
 ```
 
 For the original stopped baseline, stop shared Bifrost if you started
-it and quit the Studio app if started here. Skip the shared stop if
-already stopped during fallback.
+it. Skip the shared stop if already stopped during fallback. Leave an
+originally running Ollama service running; if you started it only for the
+test, restore its state through its actual supervisor. Do not quit or start
+a desktop app on a LaunchAgent-managed host.
 
 ```bash
 docker stop "$EVAL_GATEWAY"
-ssh "$MAC" 'osascript -e "quit app \"Ollama\""'
+docker inspect "$EVAL_GATEWAY" --format 'OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}} Error={{.State.Error}}'
 ```
+
+The actual stop reported 137 with OOMKilled=false and no Docker runtime
+error, consistent with forced shutdown; check normal startup if needed.
+Restore only gateway settings with known original values; the earlier
+redacted evaluation settings record is not a pre-test backup.
 
 To resume personal work instead, use the normal personal Compose
 directory and existing service names, with the original configuration.
@@ -351,3 +415,34 @@ read -rp 'Normal service names separated by spaces: ' -a SERVICES
 test "${#SERVICES[@]}" -gt 0
 (cd "$PERSONAL" && docker compose start "${SERVICES[@]}")
 ```
+
+Finally remove the temporary wrapper if used, in the original shell only.
+Confirm the job PID and wrapper path/content first; do not kill arbitrary
+Bash or sleep processes. If the shell was lost, inspect the process tree
+and exact directory rather than guessing.
+
+```bash
+if [[ -n "${SUDO_KEEPALIVE_PID:-}" ]]; then
+  jobs -l
+  ps -p "$SUDO_KEEPALIVE_PID" -o pid,ppid,user,etime,args
+  read -rp 'Confirmed original sudo keepalive job? Type yes: ' CONFIRM
+  test "$CONFIRM" = yes
+  kill "$SUDO_KEEPALIVE_PID"
+  unset SUDO_KEEPALIVE_PID
+fi
+if [[ -n "${EVAL_BIN:-}" ]]; then
+  test "$(cat "$EVAL_BIN/docker")" = "$(printf '#!/bin/sh\nexec /usr/bin/sudo -n /usr/bin/docker \"$@\"\n')" || exit 1
+  rm -- "$EVAL_BIN/docker"
+  rmdir -- "$EVAL_BIN"
+  export PATH="$ORIGINAL_PATH"
+  unset EVAL_BIN ORIGINAL_PATH
+  hash -r
+fi
+unset VK EVAL_TMP EVAL_GATEWAY
+sudo -k
+```
+
+Check from a fresh terminal: original containers/volumes preserved, no
+`tkcs-task-b` network/containers or tmpfs, no keepalive job, `type -a docker`
+resolves the ordinary Docker CLI, original Studio state, evidence retained.
+No general prune, volume deletion or model removal.
