@@ -125,6 +125,17 @@ def field(obj, path):
     return obj
 
 
+def reviewed_masks(value):
+    if not isinstance(value, list) or not all(isinstance(p, str) for p in value):
+        return False
+    paths = set(value)
+    # Moby adds only existing thermal directories for possible CPUs. Neither
+    # daemon NCPU nor the replay host identifies that set (reports/m1-8.md).
+    return (len(paths) == len(value) and MASKED <= paths
+            and all(re.fullmatch(r'/sys/devices/system/cpu/cpu(?:0|[1-9][0-9]*)/thermal_throttle', p)
+                    for p in paths - MASKED))
+
+
 def validate_outer(info, running=False):
     failures = []
 
@@ -152,10 +163,11 @@ def validate_outer(info, running=False):
               public=key in ('UTSMode', 'UsernsMode', 'PidMode', 'CapAdd'))
     for key in ('Sysctls', 'DeviceCgroupRules'):
         check('HostConfig.' + key, 'absent or empty', lambda v: not v, optional=True)
-    for key, paths in [('MaskedPaths', MASKED), ('ReadonlyPaths', READONLY)]:
-        check('HostConfig.' + key, 'exact reviewed path set',
-              lambda v: isinstance(v, list) and all(isinstance(p, str) for p in v)
-              and set(v) == paths)
+    check('HostConfig.MaskedPaths', 'all reviewed masks plus only unique canonical CPU thermal masks',
+          reviewed_masks)
+    check('HostConfig.ReadonlyPaths', 'exact reviewed path set',
+          lambda v: isinstance(v, list) and all(isinstance(p, str) for p in v)
+          and set(v) == READONLY)
     limits = {'core': 0} if running else ULIMITS
     check('HostConfig.Ulimits', f'exact soft/hard limits {limits}',
           lambda v: isinstance(v, list) and len(v) == len(limits)

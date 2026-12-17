@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Accept canonical per-CPU Docker thermal masks in admission and replay. Retain all mandatory masks and the exact read-only set. See [M1.8 validation](reports/m1-8.md).
+
 - Preserve bounded private worker inspection output before admission and report failed runtime requirements. Keep replay and cleanup independent of raw diagnostics. See [M1.7 validation](reports/m1-7.md).
 
 - Pin the independently reconstructed worker manifest on Docker containerd. Keep the M1.5 archive and agent unchanged. A requested reference mismatch blocks execution while allowing cleanup of a verified owned container. See [M1.6 validation](reports/m1-6.md).

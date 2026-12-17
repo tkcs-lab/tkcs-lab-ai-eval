@@ -74,6 +74,64 @@ class M1(unittest.TestCase):
         self.assertEqual(self.verify(), 'MATCH')
         w.compare('behavior', json.dumps([w.expected(c) for c in w.oracle_inputs()]).encode()+b'\n')
 
+    def check_paths(self, masked, readonly, failures=()):
+        info = self.data['inspect']
+        info['HostConfig'].update(MaskedPaths=masked, ReadonlyPaths=readonly)
+        running = copy.deepcopy(info)
+        running['AppArmorProfile'] = 'docker-default'
+        running['HostConfig'].update(IpcMode='private', Ulimits=[dict(Name='core', Soft=0, Hard=0)])
+        for validate in (lambda: w.validate_inspect(info, '/input'), self.verify,
+                         lambda: w.validate_outer(running, running=True)):
+            if not failures:
+                validate()
+                continue
+            with self.assertRaises(w.AdmissionError) as caught:
+                validate()
+            messages = caught.exception.failures
+            self.assertEqual([m.split()[0] for m in messages],
+                             ['HostConfig.' + key for key in failures])
+            self.assertNotIn('/sys/', str(caught.exception))
+
+    def test_thermal_masks(self):
+        original = [
+            '/proc/acpi', '/proc/asound', '/proc/interrupts', '/proc/kcore', '/proc/keys',
+            '/proc/latency_stats', '/proc/sched_debug', '/proc/scsi', '/proc/timer_list',
+            '/proc/timer_stats', '/sys/devices/virtual/powercap', '/sys/firmware',
+        ]
+        for indexes in ([], range(1), range(8), range(12), range(64), [0, 3, 10]):
+            with self.subTest(indexes=indexes):
+                extra = [f'/sys/devices/system/cpu/cpu{i}/thermal_throttle' for i in indexes]
+                self.check_paths(extra[::-1] + original, sorted(w.READONLY))
+
+    def test_mandatory_masks(self):
+        thermal = '/sys/devices/system/cpu/cpu0/thermal_throttle'
+        for path in w.MASKED:
+            with self.subTest(path=path):
+                self.check_paths(sorted(w.MASKED - {path}) + [thermal], sorted(w.READONLY),
+                                 ('MaskedPaths',))
+
+    def test_unreviewed_masks(self):
+        prefix = '/sys/devices/system/cpu/'
+        thermal = prefix + 'cpu0/thermal_throttle'
+        invalid = [prefix + f'cpu{i}/thermal_throttle' for i in ('', '01', '-1', '+1', '١', ' 2')]
+        for path in ('/sys/unrelated', thermal + '/', thermal + '\n', thermal + '/child',
+                     prefix + '/cpu0/thermal_throttle', prefix + '../cpu/cpu0/thermal_throttle',
+                     prefix + 'cpu1/thermal_throttlex', *invalid, thermal):
+            with self.subTest(path=path):
+                self.check_paths(sorted(w.MASKED) + [thermal, path], sorted(w.READONLY),
+                                 ('MaskedPaths',))
+
+    def test_invalid_path_types(self):
+        for value in (None, False, 7, '/sys/firmware', {}, [None], [{}], [[]]):
+            with self.subTest(value=value):
+                self.check_paths(value, value, ('MaskedPaths', 'ReadonlyPaths'))
+
+    def test_readonly_paths(self):
+        extra = '/sys/devices/system/cpu/cpu0/thermal_throttle'
+        readonly = sorted(w.READONLY)
+        for paths in (readonly[:-1], readonly + [extra], readonly[1:] + [extra]):
+            self.check_paths(sorted(w.MASKED) + [extra], paths, ('ReadonlyPaths',))
+
     def test_short_lived_child(self):
         parents, exits, _ = t.decode(FORK+EXIT, ATTACH+CHILD, 50, 0)
         self.assertEqual((parents, exits), ({51: 50}, {51: 17, 50: 0}))
