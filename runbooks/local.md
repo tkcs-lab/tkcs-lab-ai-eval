@@ -283,7 +283,7 @@ record_case() {
   printf 'observed_initial_tokens=%s\nnotes=%s\n' "${tokens:-unknown}" "$notes" > "$OUT/$id/observations.txt"
 }
 M=100
-H=210
+H=335  # historical heavy calibration count; adjust only before freeze
 local_case cal-M calibrate q4 M --records "$M"
 record_case cal-M
 ```
@@ -311,8 +311,7 @@ verify /api/ps). To unload an idle evaluation tag manually, use the actual
 endpoint and absolute binary path, e.g.
 `ssh "$MAC" "OLLAMA_HOST=http://$STUDIO_IP:11434 /opt/homebrew/bin/ollama stop qwen3.8:eval64k"`.
 Do not stop an active request. Retain the downloaded model artifacts.
-Freeze the
-8,192 requested output cap, automatic compaction off and 3,600 seconds
+Keep the 8,192 requested output cap, automatic compaction off and 3,600 seconds
 per session. Check /api/ps and record memory/swap and thermal limits
 during long requests too if available. Keep all results even if wrong.
 
@@ -382,7 +381,8 @@ docker ps -a --filter name=tkcs-task-b
 printf 'Private results retained at %s\n' "$OUT"
 ```
 
-Only for the dedicated fallback, remove its temporary state.
+Only for the dedicated fallback, remove its temporary state after cleanup.
+Do not execute the shared-gateway stop/inspect block for this removed container.
 
 ```bash
 docker rm -fv tkcs-eval-bifrost
@@ -425,7 +425,8 @@ and exact directory rather than guessing.
 if [[ -n "${SUDO_KEEPALIVE_PID:-}" ]]; then
   jobs -l
   ps -p "$SUDO_KEEPALIVE_PID" -o pid,ppid,user,etime,args
-  # Run kill only after confirming the original job identity.
+  read -rp 'Confirmed original sudo keepalive job? Type yes: ' CONFIRM
+  test "$CONFIRM" = yes
   kill "$SUDO_KEEPALIVE_PID"
   unset SUDO_KEEPALIVE_PID
 fi
