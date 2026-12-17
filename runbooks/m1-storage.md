@@ -1,7 +1,6 @@
-# M1.2 bounded evidence filesystem
+# M1 bounded evidence filesystem
 
-**Proposal for separate operator review. No command here has been executed on
-the Dell.** These are manual host operations outside the evaluation runner.
+**The Dell image is already provisioned and mounted. Do not repeat provisioning.** These are manual host operations outside the evaluation runner.
 Do not proceed without explicit provisioning approval. Use an idle dedicated
 physical host and a trusted private terminal. Do not install tools, change
 root mount options, partition, edit fstab, change kernel or daemon settings,
@@ -55,8 +54,7 @@ test "$(stat -c %b "$IMAGE")" -ge 33554432
 sudo -n filefrag -v -b4096 "$IMAGE"
 ```
 
-Require contiguous **logical** coverage of all 4,194,304 blocks without
-holes, unwritten, shared or delayed extents. Review the exact new path and
+Require the full allocation checks in section 3. Review the exact new path and
 inode. Format **only this new regular file**. Disable discard during format
 so mkfs cannot punch holes. Never run mkfs on a retained image.
 
@@ -89,6 +87,20 @@ sudo -n filefrag -v -b4096 "$IMAGE"
 df -B1 "$EVIDENCE" /
 python3 -B suites/m1/m1.py preflight "$EVIDENCE"
 ```
+
+On the verified ext4 backing filesystem, [FIEMAP_EXTENT_UNWRITTEN](https://docs.kernel.org/filesystems/fiemap.html)
+means physically allocated, uninitialized storage. It can appear after formatting
+and mounting. Do not rewrite or reformat the image to clear this flag.
+
+Read the numbered records in order from zero. Require continuous logical
+coverage from 0 through 4,194,303, positive physical block addresses and
+disjoint physical ranges. Both inclusive ranges must match the printed
+positive length. Physical runs may be fragmented. The summary count can
+differ from the record count. Neither that count nor allocated bytes alone
+prove coverage. Allow blank flags or `unwritten` before the final record,
+which must end in `last,eof` or `last,unwritten,eof`. Stop on holes, delayed
+allocation, unknown locations, sharing, other flags or malformed mappings.
+See the [M1.4 validation report](../reports/m1-4.md).
 
 Match the recorded identity. Require a single mount of the entire filesystem
 without nested mounts, a root-owned 0600 single-link image on root ext4,

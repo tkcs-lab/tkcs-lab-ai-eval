@@ -21,20 +21,41 @@ def number(device):
     return f'{os.major(device)}:{os.minor(device)}'
 
 
+# filefrag -v -b4096 prints an optional expected offset before the flags.
+EXTENT = re.compile(
+    r'\s*(\d+):\s*(\d+)\.\.\s*(\d+):\s*(\d+)\.\.\s*(\d+):'
+    r'\s*(\d+):\s*(?:(\d+):\s*)?(unwritten|last,eof|last,unwritten,eof)?\s*',
+    re.ASCII)
+
+
 def check_extents(raw):
-    # filefrag -b4096 -v. st_blocks alone can include extent tree blocks.
     next_block = 0
+    ranges = []
     last = False
     for line in raw.splitlines():
-        if not re.match(r'^\s*\d+:', line):
+        # The summary counts physical runs, not necessarily numbered rows.
+        if (not line.strip() or line.startswith(('Filesystem type is:', 'File size'))
+                or line.lstrip().startswith('ext:') or re.fullmatch(r'[^:]+: \d+ extents? found', line)):
             continue
-        row = re.fullmatch(r'\s*\d+:\s*(\d+)\.\.\s*(\d+):\s*\d+\.\.\s*\d+:'
-                           r'\s*(\d+):\s*(?:\d+:)?\s*(?:last,eof)?\s*', line)
-        need(not last and row and int(row[1]) == next_block and int(row[2]) + 1 == next_block + int(row[3]),
-             'sparse or unsupported backing extent')
-        next_block = int(row[2]) + 1
-        last = line.rstrip().endswith('last,eof')
+        row = EXTENT.fullmatch(line)
+        need(row and not last, 'malformed or unsupported backing extent')
+        index, start, end, physical_start, physical_end, length = map(int, row.groups()[:6])
+        need(index == len(ranges) and start == next_block and length > 0
+             and end - start + 1 == length, 'sparse or inconsistent logical extent')
+        # ext4 extent addresses are 48-bit block numbers. Unwritten blocks
+        # are allocated and must pass the same checks as initialized blocks.
+        need(0 < physical_start <= physical_end < 1 << 48
+             and physical_end - physical_start + 1 == length, 'invalid physical extent')
+        if row[7] is not None:
+            need(ranges and int(row[7]) == ranges[-1][1] + 1, 'inconsistent expected offset')
+        ranges.append((physical_start, physical_end))
+        next_block = end + 1
+        last = (row[8] or '').startswith('last,')
     need(last and next_block * 4096 == SIZE, 'incomplete backing allocation')
+
+    ranges.sort()
+    for i in range(1, len(ranges)):
+        need(ranges[i - 1][1] < ranges[i][0], 'overlapping physical extents')
 
 
 def physical(device):
