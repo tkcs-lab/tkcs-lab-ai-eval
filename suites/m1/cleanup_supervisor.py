@@ -15,7 +15,7 @@ import time
 
 LABEL = 'org.tkcs.m1.cleanup'
 IMAGE = 'sha256:5f7468a88c9a598e736b6d4283a04d350a241020a28be416637c79811dfac08b'
-WORKER_IMAGE = 'sha256:3baf7abbaa75aa718cca0f1035e78067afe05879b8d1e18584085bf07abe531d'
+WORKER_IMAGE = 'sha256:840418284d5dde92b35457f92559294cb9dc4e05b13667a80d0121fceac74e99'
 ENV = {'PATH': '/usr/bin:/bin', 'HOME': '/', 'LC_ALL': 'C', 'DOCKER_CONFIG': '/var/empty'}
 LIMIT = 420
 CREATE_WINDOW = 22
@@ -72,6 +72,9 @@ def identify(item, token):
         fmt = '{{.Id}} {{.Name}} {{index .Config.Labels "' + LABEL + '"}} {{.Image}}'
         image = WORKER_IMAGE if name.startswith('m1-') else IMAGE
         expected = f'{identifier} /{name} {token} {image}'
+        if image == WORKER_IMAGE:
+            fmt += ' {{.Config.Image}}'
+            expected += ' ' + WORKER_IMAGE
         kind = 'container'
     require(docker(kind, 'inspect', '--format', fmt, identifier) == [expected])
     return identifier

@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import m1
+from test_identity import descriptor
 import cleanup_m1 as cleanup
 import diagnostics_m1 as diagnostics
 import host_m1 as host
@@ -25,7 +26,7 @@ class Runtime(unittest.TestCase):
     def test_role_pins(self):
         image = dict(Id=worker.WORKER_IMAGE, Os='linux', Architecture='amd64',
                      Config=dict(User='10001:10001', Env=['PATH=/usr/bin'], Entrypoint=['/usr/bin/python3.13']),
-                     RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))
+                     Descriptor=descriptor(), RootFS=dict(Layers=['sha256:788baac70855b2b9ba07fa300323a33642e8fe80f0ef71e6b4e831e13781301f']))
         host.inspect_image(json.dumps([image]), worker.WORKER_IMAGE)
         with self.assertRaises(ValueError):
             host.inspect_image(json.dumps([image]))

@@ -86,4 +86,4 @@ if __name__ == '__main__':
     image, identifier, diff = build(Path(cache))
     with open(output, 'xb') as stream:
         stream.write(image)
-    print('image sha256:' + identifier, 'layer', diff, 'archive', digest(image))
+    print('configuration sha256:' + identifier, 'layer', diff, 'archive', digest(image))

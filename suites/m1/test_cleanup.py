@@ -53,7 +53,7 @@ def docker(*args):
         if args[0] == 'network':
             return [f'{identifier} {resource} {token} bridge true']
         image = WORKER_IMAGE if resource.startswith('m1-') else IMAGE
-        return [f'{identifier} /{resource} {token} {image}']
+        return [f'{identifier} /{resource} {token} {image}' + (' ' + image if image == WORKER_IMAGE else '')]
     require(args[:-1] in [('network','rm'), ('rm','-f')])
     if scenario == 'failure':
         raise OSError
@@ -252,7 +252,7 @@ class Boundary(unittest.TestCase):
                 helper.plan(name)
 
     def test_mismatch_never_removes(self):
-        good = f'{ID} /{WORKER} token {helper.WORKER_IMAGE}'
+        good = f'{ID} /{WORKER} token {helper.WORKER_IMAGE} {helper.WORKER_IMAGE}'
         for ids, info in [([ID, ID], good), ([ID[:12]], good), ([ID], good.replace('token', 'other')),
                           ([ID], good.replace(WORKER, 'other')), ([ID], good.replace(ID, '2'*64)),
                           ([ID], good.replace(helper.WORKER_IMAGE, 'other')), (['2'*64], good.replace(ID, '2'*64))]:
