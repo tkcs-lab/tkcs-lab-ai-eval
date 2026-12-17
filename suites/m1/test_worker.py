@@ -145,10 +145,11 @@ class Runtime(unittest.TestCase):
             self.assertNotIn('exec(', worker.command(kind)[-1])
         self.assertIn('seccomp_load', worker.command('public')[-1])
 
-    def setup_docker(self, kind):
+    def setup_docker(self, kind, requested=worker.WORKER_IMAGE):
         name = 'm1-' + 'a'*32 + '-' + kind
         info = dict(inspect(), Name='/' + name, State={'Status': 'created'})
         info['Config']['Cmd'] = worker.command(kind)
+        info['Config']['Image'] = requested
         folder = self.base / kind
 
         def docker(*args):
@@ -169,6 +170,17 @@ class Runtime(unittest.TestCase):
         self.enterContext(patch.object(cleanup, 'launch', side_effect=synthetic))
         self.enterContext(patch.object(cleanup, 'require_idle_docker'))
         return folder, name
+
+    def test_reference_mismatch_blocks_start_but_allows_removal(self):
+        folder, name = self.setup_docker('public', requested='worker:normalized')
+        with (patch.object(worker, 'capture') as capture,
+              self.assertRaisesRegex(ValueError, 'unsafe worker configuration')):
+            worker.execute(folder, 'public', b'pass', name)
+        capture.assert_not_called()
+        self.assertEqual([call.args[0] for call in worker.docker.call_args_list], ['create', 'inspect'])
+        self.assertRegex((folder / 'cleanup').read_text(),
+                         rf'\AREADY [0-9a-f]{{64}}\nARMED {name}\nBOUND {ID}\nREMOVED {ID}\nBLOCKED eof\n\Z')
+        self.assertIn('failure', json.loads((folder / 'record').read_bytes()))
 
     def test_missing_library_preserves_abort_and_emergency_removal(self):
         folder, name = self.setup_docker('dependency')

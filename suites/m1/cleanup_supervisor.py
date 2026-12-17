@@ -72,9 +72,7 @@ def identify(item, token):
         fmt = '{{.Id}} {{.Name}} {{index .Config.Labels "' + LABEL + '"}} {{.Image}}'
         image = WORKER_IMAGE if name.startswith('m1-') else IMAGE
         expected = f'{identifier} /{name} {token} {image}'
-        if image == WORKER_IMAGE:
-            fmt += ' {{.Config.Image}}'
-            expected += ' ' + WORKER_IMAGE
+        # Config.Image is a requested reference. Ownership uses the immutable Image.
         kind = 'container'
     require(docker(kind, 'inspect', '--format', fmt, identifier) == [expected])
     return identifier

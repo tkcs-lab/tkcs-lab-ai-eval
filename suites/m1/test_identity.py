@@ -80,11 +80,13 @@ class Identity(unittest.TestCase):
         name = 'm1-' + 'a' * 32 + '-public'
         with (patch.object(helper, 'inventory', return_value=[identifier]),
               patch.object(helper, 'docker') as docker):
-            for actual, requested in [(m1.IMAGE, PIN), (PIN, identity.CONFIG), (PIN, m1.IMAGE)]:
-                docker.return_value = [f'{identifier} /{name} token {actual} {requested}']
+            docker.return_value = [f'{identifier} /{name} token {PIN}']
+            self.assertEqual(helper.identify((False, name), 'token'), identifier)
+            self.assertNotIn('{{.Config.Image}}', docker.call_args.args[3])
+            for actual in (m1.IMAGE, identity.CONFIG, identity.DIFF):
+                docker.return_value = [f'{identifier} /{name} token {actual}']
                 with self.assertRaises(ValueError):
                     helper.identify((False, name), 'token')
-            self.assertIn('{{.Config.Image}}', docker.call_args.args[3])
 
 
 if __name__ == '__main__':

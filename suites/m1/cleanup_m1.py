@@ -11,7 +11,7 @@ from image.identity import MEDIA
 from trace_m1 import DOCKER, need, sha
 
 PROGRAM = Path(__file__).with_name('cleanup_supervisor.py')
-DIGEST = 'bb73e2ec9a95b9acdd3208c5d1dfa8eb8728f47a47b1f4992389fb42be04a93b'
+DIGEST = '32c7794d0e386b4085d3a2d7956f248badd9da678d27702951f6ed1a86f53a4c'
 
 
 def require_idle_docker():
