@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Switch active evaluation to local-B-1 and disposable Task B sessions. Retire M1 qualification and its CI gates. See [owner procedure](runbooks/local.md).
+
 - Isolate combined OpenCode preparation, verify both agent processes and link a separately approved M1.8 qualification to one fresh pilot. See [M1.9 limits](reports/m1-9.md).
 
 - Accept canonical per-CPU Docker thermal masks in admission and replay. Retain all mandatory masks and the exact read-only set. See [M1.8 validation](reports/m1-8.md).
